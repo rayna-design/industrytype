@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行业企业分布图谱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#E8E3D6;
+    --paper-deep:#DFD9C8;
+    --ink:#20242F;
+    --ink-soft:#5B5A50;
+    --indigo:#1B2A4A;
+    --indigo-deep:#101B33;
+    --seal:#A23B3B;
+    --seal-deep:#7C2C2C;
+    --gold:#B98F1F;
+    --teal:#3E6B63;
+    --slate:#6E7480;
+    --line: rgba(27,42,74,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      repeating-linear-gradient(0deg, rgba(27,42,74,0.035) 0px, rgba(27,42,74,0.035) 1px, transparent 1px, transparent 28px),
+      var(--paper);
+    color:var(--ink);
+    font-family:"Noto Sans SC", sans-serif;
+    min-height:100vh;
+  }
+
+  .frame{
+    max-width:1280px;
+    margin:0 auto;
+    padding:36px 28px 60px;
+  }
+
+  /* ---------- Header ---------- */
+  .masthead{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:3px solid var(--indigo);
+    padding-bottom:18px;
+    margin-bottom:8px;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .masthead-title{
+    font-family:"Noto Serif SC", serif;
+    font-weight:900;
+    font-size:clamp(28px,4vw,44px);
+    letter-spacing:0.04em;
+    color:var(--indigo-deep);
+    line-height:1.1;
+  }
+  .masthead-title small{
+    display:block;
+    font-family:"Noto Sans SC",sans-serif;
+    font-weight:500;
+    font-size:13px;
+    letter-spacing:0.32em;
+    color:var(--seal);
+    margin-bottom:8px;
+  }
+  .masthead-meta{
+    font-family:"JetBrains Mono", monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    text-align:right;
+    line-height:1.8;
+  }
+  .masthead-meta .num{color:var(--indigo-deep); font-weight:700;}
+
+  .sub-rule{
+    display:flex;
+    justify-content:space-between;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.08em;
+    padding:10px 0 18px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:0;
+  }
+
+  /* ---------- Tabs ---------- */
+  .tab-nav{
+    display:flex;
+    gap:0;
+    margin-bottom:28px;
+  }
+  .tab-btn{
+    font-family:"Noto Serif SC",serif;
+    font-weight:700;
+    font-size:14.5px;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    background:rgba(27,42,74,0.04);
+    border:1px solid var(--line);
+    border-bottom:none;
+    padding:12px 26px;
+    cursor:pointer;
+    margin-top:16px;
+    position:relative;
+    top:1px;
+  }
+  .tab-btn .en{
+    display:block;
+    font-family:"JetBrains Mono",monospace;
+    font-weight:400;
+    font-size:9.5px;
+    letter-spacing:0.14em;
+    color:var(--ink-soft);
+    margin-top:3px;
+  }
+  .tab-btn + .tab-btn{border-left:none;}
+  .tab-btn.active{
+    background:var(--paper);
+    color:var(--indigo-deep);
+    border:1px solid var(--indigo);
+    border-bottom:1px solid var(--paper);
+  }
+  .tab-btn.active .en{color:var(--seal);}
+  .tab-btn:hover:not(.active){color:var(--indigo-deep);}
+
+  .page.hidden{display:none;}
+
+  /* ---------- Layout ---------- */
+  .layout{
+    display:grid;
+    grid-template-columns:236px 1fr;
+    gap:0;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.18);
+  }
+  @media (max-width:860px){
+    .layout{grid-template-columns:1fr;}
+  }
+
+  /* ---------- Sidebar index ---------- */
+  .index-panel{
+    border-right:1px solid var(--line);
+    background:rgba(16,27,51,0.03);
+  }
+  .index-head{
+    font-family:"Noto Serif SC",serif;
+    font-weight:700;
+    font-size:13px;
+    letter-spacing:0.18em;
+    color:var(--indigo-deep);
+    padding:16px 18px 12px;
+    border-bottom:1px solid var(--line);
+  }
+  .index-list{list-style:none; margin:0; padding:0;}
+  .index-item{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    width:100%;
+    text-align:left;
+    padding:11px 18px;
+    border:0;
+    border-bottom:1px solid var(--line);
+    background:transparent;
+    cursor:pointer;
+    font-family:"Noto Sans SC",sans-serif;
+    font-size:14px;
+    color:var(--ink);
+    transition:background .15s ease, color .15s ease, padding-left .15s ease;
+  }
+  .index-item .idx-code{
+    font-family:"JetBrains Mono",monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.03em;
+  }
+  .index-item:hover{background:rgba(162,59,59,0.07); padding-left:22px;}
+  .index-item.active{
+    background:var(--indigo-deep);
+    color:var(--paper);
+    padding-left:22px;
+  }
+  .index-item.active .idx-code{color:var(--gold);}
+
+  /* ---------- Main record ---------- */
+  .record{padding:30px 34px 40px;}
+
+  .record-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:24px;
+    margin-bottom:30px;
+    flex-wrap:wrap;
+  }
+  .record-title{
+    font-family:"Noto Serif SC",serif;
+    font-weight:900;
+    font-size:clamp(24px,3vw,34px);
+    color:var(--indigo-deep);
+  }
+  .record-title .tag{
+    display:block;
+    font-family:"Noto Sans SC",sans-serif;
+    font-weight:500;
+    font-size:12px;
+    letter-spacing:0.2em;
+    color:var(--ink-soft);
+    margin-top:6px;
+  }
+
+  /* seal / stamp */
+  .seal{
+    position:relative;
+    width:104px;
+    height:104px;
+    flex:none;
+    border-radius:50%;
+    border:3px solid var(--seal);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:rotate(-9deg);
+    color:var(--seal);
+    mix-blend-mode:multiply;
+    opacity:0.88;
+  }
+  .seal::before{
+    content:"";
+    position:absolute;
+    inset:8px;
+    border:1px solid var(--seal);
+    border-radius:50%;
+  }
+  .seal-text{
+    font-family:"Noto Serif SC",serif;
+    font-weight:700;
+    text-align:center;
+    line-height:1.3;
+    letter-spacing:0.02em;
+    padding:0 6px;
+    word-break:break-all;
+  }
+
+  .panels{
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:34px;
+  }
+  @media (max-width:760px){ .panels{grid-template-columns:1fr;} }
+
+  .panel-label{
+    font-family:"Noto Serif SC",serif;
+    font-weight:700;
+    font-size:15px;
+    color:var(--indigo-deep);
+    padding-bottom:8px;
+    border-bottom:1.5px solid var(--indigo);
+    margin-bottom:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+  }
+  .panel-label .n{
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    font-weight:400;
+  }
+
+  /* ---------- Donut ---------- */
+  .donut-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:22px;
+  }
+  .donut{
+    position:relative;
+    width:210px;
+    height:210px;
+    border-radius:50%;
+  }
+  .donut-center{
+    position:absolute;
+    inset:34px;
+    border-radius:50%;
+    background:var(--paper);
+    box-shadow:0 0 0 1px var(--line) inset;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .donut-center .pct{
+    font-family:"JetBrains Mono",monospace;
+    font-weight:700;
+    font-size:26px;
+    color:var(--seal);
+  }
+  .donut-center .lbl{
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.08em;
+    margin-top:2px;
+  }
+
+  .legend{width:100%; border-collapse:collapse;}
+  .legend td{
+    padding:6px 4px;
+    font-size:13px;
+    border-bottom:1px dotted var(--line);
+  }
+  .legend tr:last-child td{border-bottom:none;}
+  .legend .sw{
+    width:11px; height:11px; border-radius:2px; display:inline-block; margin-right:8px; vertical-align:-1px;
+  }
+  .legend .nm{color:var(--ink);}
+  .legend .val{
+    font-family:"JetBrains Mono",monospace;
+    text-align:right;
+    color:var(--indigo-deep);
+    font-weight:700;
+  }
+
+  /* ---------- City ranking ---------- */
+  .city-list{list-style:none; margin:0; padding:0;}
+  .city-row{
+    display:grid;
+    grid-template-columns:28px 64px 1fr 64px;
+    align-items:center;
+    gap:10px;
+    padding:6px 0;
+  }
+  .city-row .rank{
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+  .city-row .rank.top{color:var(--seal); font-weight:700;}
+  .city-row .name{
+    font-size:13.5px;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+  .city-row .bartrack{
+    position:relative;
+    height:14px;
+    background:rgba(27,42,74,0.06);
+  }
+  .city-row .barfill{
+    position:absolute;
+    left:0; top:0; bottom:0;
+    background:linear-gradient(90deg, var(--indigo) 0%, var(--indigo-deep) 100%);
+  }
+  .city-row:nth-child(1) .barfill, .city-row:nth-child(2) .barfill, .city-row:nth-child(3) .barfill{
+    background:linear-gradient(90deg, var(--seal) 0%, var(--seal-deep) 100%);
+  }
+  .city-row .count{
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+    text-align:right;
+    color:var(--ink-soft);
+  }
+
+  .footnote{
+    margin-top:30px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+    font-size:11px;
+    color:var(--ink-soft);
+    letter-spacing:0.04em;
+  }
+
+  /* ---------- Salary page ---------- */
+  .curve-badge{
+    flex:none;
+    width:210px;
+    position:relative;
+  }
+  .curve-svg{display:block; width:100%; height:auto; overflow:visible;}
+  .curve-caption{
+    text-align:center;
+    font-family:"JetBrains Mono",monospace;
+    font-size:10px;
+    color:var(--ink-soft);
+    letter-spacing:0.1em;
+    margin-top:2px;
+  }
+  .curve-dot{cursor:pointer; transition:r .12s ease;}
+  .curve-hit{fill:transparent; cursor:pointer;}
+  .curve-tooltip{
+    position:absolute;
+    left:0; top:0;
+    pointer-events:none;
+    background:var(--indigo-deep);
+    color:var(--paper);
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    line-height:1.5;
+    padding:6px 10px;
+    white-space:nowrap;
+    opacity:0;
+    transform:translate(-50%,-128%);
+    transition:opacity .12s ease;
+    z-index:5;
+    box-shadow:0 3px 8px rgba(16,27,51,0.3);
+  }
+  .curve-tooltip b{color:var(--gold); font-size:12.5px;}
+  .curve-tooltip.show{opacity:1;}
+  .curve-tooltip::after{
+    content:"";
+    position:absolute;
+    left:50%; bottom:-4px;
+    transform:translateX(-50%);
+    border:4px solid transparent;
+    border-top-color:var(--indigo-deep);
+  }
+
+  .stage-summary{width:100%; border-collapse:collapse;}
+  .stage-summary td{
+    padding:9px 4px;
+    font-size:13px;
+    border-bottom:1px dotted var(--line);
+    vertical-align:middle;
+  }
+  .stage-summary tr:last-child td{border-bottom:none;}
+  .stage-summary .snm{
+    font-family:"Noto Serif SC",serif;
+    font-weight:700;
+    color:var(--indigo-deep);
+    white-space:nowrap;
+    width:44px;
+  }
+  .stage-summary .sbar{position:relative;}
+  .stage-summary .sbartrack{
+    position:relative; height:12px; background:rgba(27,42,74,0.06);
+  }
+  .stage-summary .sbarfill{
+    position:absolute; left:0; top:0; bottom:0;
+    background:linear-gradient(90deg, var(--gold) 0%, var(--seal) 100%);
+  }
+  .stage-summary .sval{
+    font-family:"JetBrains Mono",monospace;
+    font-weight:700;
+    text-align:right;
+    color:var(--indigo-deep);
+    white-space:nowrap;
+    width:78px;
+  }
+
+  .stage-block{margin-bottom:22px;}
+  .stage-block:last-child{margin-bottom:0;}
+  .stage-block-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:9px;
+  }
+  .stage-block-head .sname{
+    font-family:"Noto Serif SC",serif;
+    font-weight:700;
+    font-size:15px;
+    color:var(--indigo-deep);
+  }
+  .stage-block-head .savg{
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .stage-block-head .savg b{color:var(--seal); font-weight:700;}
+
+  .tier-row{
+    display:grid;
+    grid-template-columns:76px 1fr 84px;
+    align-items:center;
+    gap:10px;
+    padding:4px 0;
+  }
+  .tier-row .tname{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+  }
+  .tier-row .ttrack{
+    position:relative; height:15px; background:rgba(27,42,74,0.06);
+  }
+  .tier-row .tfill{
+    position:absolute; left:0; top:0; bottom:0;
+  }
+  .tier-row.ordinary .tfill{background:linear-gradient(90deg, var(--indigo) 0%, var(--indigo-deep) 100%);}
+  .tier-row.key .tfill{background:linear-gradient(90deg, var(--seal) 0%, var(--seal-deep) 100%);}
+  .tier-row .tval{
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+    text-align:right;
+    color:var(--ink-soft);
+  }
+  .tier-legend{
+    display:flex;
+    gap:18px;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-top:16px;
+    padding-top:12px;
+    border-top:1px solid var(--line);
+  }
+  .tier-legend span{display:flex; align-items:center; gap:6px;}
+  .tier-legend .sw{width:10px; height:10px; border-radius:2px; display:inline-block;}
+
+  /* ---------- Dynamic / interactive additions ---------- */
+  .page{
+    transition:opacity .38s cubic-bezier(.4,0,.2,1), transform .38s cubic-bezier(.4,0,.2,1);
+    opacity:1;
+    transform:translateY(0);
+  }
+  .page.fade-out{opacity:0; transform:translateY(10px);}
+  .page.hidden{display:none;}
+
+  @keyframes recordEnter{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .record.anim-in{animation:recordEnter .42s cubic-bezier(.4,0,.2,1);}
+
+  .index-item{transition:background .15s ease, color .15s ease, padding-left .15s ease;}
+
+  /* Donut SVG */
+  .donut-svg{width:210px; height:210px; display:block; overflow:visible;}
+  .donut-arc{
+    transition:stroke-dasharray .7s cubic-bezier(.4,0,.2,1), stroke-dashoffset .7s cubic-bezier(.4,0,.2,1), stroke-width .18s ease, opacity .18s ease;
+    cursor:pointer;
+  }
+  .donut-arc:hover, .donut-arc.hover{stroke-width:36; opacity:0.92;}
+  .donut-center{transition:transform .18s ease;}
+  .donut-center.pulse{transform:scale(1.06);}
+  .donut-center .pct{transition:color .15s ease;}
+
+  .donut-tooltip{
+    position:absolute;
+    pointer-events:none;
+    background:var(--indigo-deep);
+    color:var(--paper);
+    font-family:"JetBrains Mono",monospace;
+    font-size:11px;
+    line-height:1.5;
+    padding:6px 10px;
+    white-space:nowrap;
+    opacity:0;
+    transform:translate(-50%,-130%);
+    transition:opacity .12s ease;
+    z-index:6;
+    box-shadow:0 3px 8px rgba(16,27,51,0.3);
+  }
+  .donut-tooltip.show{opacity:1;}
+  .donut-tooltip b{color:var(--gold); font-size:12.5px;}
+
+  .legend tr{cursor:pointer; transition:background .15s ease;}
+  .legend tr:hover, .legend tr.hover{background:rgba(162,59,59,0.08);}
+  .legend .sw{transition:transform .15s ease;}
+  .legend tr:hover .sw, .legend tr.hover .sw{transform:scale(1.35);}
+
+  /* City bars */
+  .city-row .barfill{
+    width:0%;
+    transition:width .75s cubic-bezier(.25,.8,.3,1);
+  }
+  .city-row{
+    border-radius:2px;
+    transition:background .15s ease;
+  }
+  .city-row:hover{background:rgba(27,42,74,0.05);}
+  .city-row .count{transition:color .15s ease;}
+  .city-row:hover .count{color:var(--seal);}
+
+  /* Salary curve draw-in */
+  .curve-dot{opacity:0; transform-box:fill-box; transform-origin:center; animation:dotIn .45s cubic-bezier(.4,0,.2,1) forwards;}
+  @keyframes dotIn{
+    from{opacity:0; transform:scale(0);}
+    to{opacity:1; transform:scale(1);}
+  }
+  #curveSvg polyline{
+    transition:points .5s ease;
+  }
+  #curveSvg polygon{
+    opacity:0;
+    animation:fadeInSoft .5s ease forwards;
+  }
+  @keyframes fadeInSoft{ to{opacity:1;} }
+
+  /* Stage summary + tier bars */
+  .stage-summary .sbarfill{width:0%; transition:width .75s cubic-bezier(.25,.8,.3,1);}
+  .stage-summary tr{transition:background .15s ease;}
+  .stage-summary tr:hover{background:rgba(162,59,59,0.06);}
+  .tier-row .tfill{width:0%; transition:width .75s cubic-bezier(.25,.8,.3,1);}
+  .tier-row{transition:background .15s ease; border-radius:2px;}
+  .tier-row:hover{background:rgba(27,42,74,0.05);}
+
+  .stage-block{
+    opacity:0;
+    animation:blockIn .45s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  @keyframes blockIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <div class="masthead">
+    <div class="masthead-title">
+      <small>企业名录 · 行业统计</small>
+      行业企业分布图谱
+    </div>
+    <div class="masthead-meta">
+      收录行业 <span class="num">15</span> 类　覆盖城市 <span class="num">36</span> 个<br>
+      数据维度：企业性质构成 · 城市企业数量分布
+    </div>
+  </div>
+  <div class="sub-rule">
+    <span>企业性质普查　×　城市分布统计　×　学历薪酬档案</span>
+    <span id="todayTag"></span>
+  </div>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" data-page="industry" id="tabIndustry">
+      企业分布图谱<span class="en">目录一 · 产业</span>
+    </button>
+    <button class="tab-btn" data-page="salary" id="tabSalary">
+      学历薪酬对照<span class="en">目录二 · 薪酬</span>
+    </button>
+  </div>
+
+  <section class="page" id="page-industry">
+  <div class="layout">
+    <div class="index-panel">
+      <div class="index-head">行业索引</div>
+      <ul class="index-list" id="indexList"></ul>
+    </div>
+
+    <div class="record">
+      <div class="record-head">
+        <div class="record-title">
+          <span id="recTitle">—</span>
+          <span class="tag" id="recTag">产业档案</span>
+        </div>
+        <div class="seal">
+          <div class="seal-text" id="sealName">—</div>
+        </div>
+      </div>
+
+      <div class="panels">
+        <div>
+          <div class="panel-label">企业性质构成 <span class="n">性质占比</span></div>
+          <div class="donut-wrap">
+            <div class="donut" id="donut" style="position:relative;">
+              <svg class="donut-svg" id="donutSvg" viewBox="0 0 210 210"></svg>
+              <div class="donut-center" id="donutCenter">
+                <div class="pct" id="donutPct">—</div>
+                <div class="lbl" id="donutLbl">民营企业占比</div>
+              </div>
+              <div class="donut-tooltip" id="donutTooltip"></div>
+            </div>
+            <table class="legend" id="legendTable"></table>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel-label">城市企业分布 <span class="n" id="cityCount">按数量排序</span></div>
+          <ul class="city-list" id="cityList"></ul>
+        </div>
+      </div>
+
+      <div class="footnote">
+        注：企业性质构成为该行业内各类型企业占比；城市分布按企业数量降序排列，柱长为相对同行业内最高城市之比例。
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <section class="page hidden" id="page-salary">
+  <div class="layout">
+    <div class="index-panel">
+      <div class="index-head">职能索引</div>
+      <ul class="index-list" id="indexListSalary"></ul>
+    </div>
+
+    <div class="record">
+      <div class="record-head">
+        <div class="record-title">
+          <span id="salTitle">—</span>
+          <span class="tag" id="salTag">薪酬档案</span>
+        </div>
+        <div class="curve-badge">
+          <svg class="curve-svg" id="curveSvg" viewBox="0 0 210 100"></svg>
+          <div class="curve-tooltip" id="curveTooltip"></div>
+          <div class="curve-caption">学历 · 薪资成长曲线（悬停查看）</div>
+        </div>
+      </div>
+
+      <div class="panels">
+        <div>
+          <div class="panel-label">各学历月薪 <span class="n">月薪（元）</span></div>
+          <table class="stage-summary" id="stageSummary"></table>
+        </div>
+
+        <div>
+          <div class="panel-label">普通院校对比重点院校 <span class="n" id="tierNote">按学历分层对比</span></div>
+          <div id="tierBlocks"></div>
+          <div class="tier-legend">
+            <span><i class="sw" style="background:var(--indigo)"></i>普通院校</span>
+            <span><i class="sw" style="background:var(--seal)"></i>重点院校</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="footnote">
+        注：数据为各职能类型在不同学历层级下的平均薪资（元/月）；专科阶段暂不区分院校层次；本科、硕士、博士阶段按普通院校与重点院校分别统计，"月薪"为该学历层级不区分院校的整体平均值。
+      </div>
+    </div>
+  </div>
+  </section>
+</div>
+
+<script>
+const DATA = {"信息技术业":{"code":4201000,"nature":[["民营",95.7],["国有",0.3],["上市公司",0.8],["合资",0.6],["外资",2.6]],"city":[["深圳",21920],["上海",16391],["北京",16103],["广州",15288],["成都",12580],["杭州",11488],["武汉",10347],["南京",9394],["西安",8273],["苏州",8215],["长沙",7837],["郑州",6930],["合肥",6772],["东莞",6763],["重庆",6723],["济南",6070],["福州",4772],["青岛",4565],["石家庄",4488],["天津",4406],["宁波",4280],["沈阳",4109],["南昌",4051],["佛山",3949],["厦门",3948],["昆明",3853],["无锡",3822],["南宁",3351],["贵阳",3210],["太原",3121],["长春",2792],["哈尔滨",2735],["大连",2571],["常州",2309],["嘉兴",1774],["海口",1660]]},"消费品行业":{"code":4202000,"nature":[["民营",94.5],["国有",0.1],["上市公司",0.6],["合资",1.1],["外资",3.7]],"city":[["广州",14196],["深圳",11924],["上海",10526],["成都",10349],["杭州",9308],["苏州",8057],["东莞",7937],["佛山",7091],["武汉",7059],["北京",6322],["长沙",6126],["青岛",6070],["南京",6039],["郑州",5980],["宁波",5854],["重庆",5354],["合肥",5251],["济南",5192],["西安",5085],["福州",4235],["无锡",4188],["沈阳",4042],["石家庄",3980],["天津",3917],["厦门",3461],["昆明",3264],["南昌",3187],["南宁",3112],["哈尔滨",3075],["嘉兴",3072],["贵阳",2899],["常州",2607],["太原",2397],["长春",2366],["大连",2326],["海口",1362]]},"金融行业":{"code":4203000,"nature":[["民营",80.2],["国有",4.7],["上市公司",11.2],["合资",2.3],["外资",1.6]],"city":[["上海",4227],["北京",3636],["深圳",2731],["广州",2010],["杭州",1808],["成都",1727],["南京",1456],["武汉",1414],["苏州",1237],["重庆",1185],["长沙",1130],["西安",1103],["济南",1073],["郑州",1040],["青岛",982],["合肥",952],["天津",927],["宁波",883],["福州",877],["佛山",784],["厦门",770],["无锡",752],["石家庄",719],["南昌",715],["东莞",688],["沈阳",670],["昆明",621],["大连",618],["太原",601],["南宁",564],["常州",517],["贵阳",498],["哈尔滨",490],["长春",477],["海口",418],["嘉兴",389]]},"医药行业":{"code":4204000,"nature":[["民营",95.0],["国有",0.2],["上市公司",1.1],["合资",1.4],["外资",2.3]],"city":[["北京",7152],["上海",7114],["广州",6701],["成都",5998],["武汉",5174],["杭州",5067],["南京",4673],["郑州",4406],["深圳",4345],["西安",4288],["长沙",4143],["重庆",4114],["济南",4061],["苏州",3654],["沈阳",3416],["合肥",3379],["石家庄",3344],["天津",3237],["昆明",3146],["南昌",2802],["南宁",2761],["福州",2727],["哈尔滨",2691],["青岛",2675],["长春",2640],["太原",2534],["贵阳",2343],["宁波",1781],["大连",1725],["无锡",1675],["厦门",1540],["东莞",1539],["佛山",1539],["海口",1325],["常州",1283],["嘉兴",899]]},"制造行业":{"code":4205000,"nature":[["民营",93.7],["国有",0.1],["上市公司",0.7],["合资",1.3],["外资",4.2]],"city":[["苏州",14363],["上海",13675],["深圳",12615],["东莞",10901],["广州",9000],["成都",7164],["武汉",6979],["北京",6715],["佛山",6626],["无锡",6289],["杭州",6205],["南京",6178],["西安",5646],["宁波",5331],["重庆",5314],["天津",5106],["青岛",5038],["长沙",4845],["合肥",4770],["郑州",4768],["常州",4512],["济南",4440],["沈阳",4023],["石家庄",3148],["厦门",2618],["福州",2618],["南昌",2418],["大连",2362],["嘉兴",2163],["昆明",2156],["长春",2115],["南宁",2112],["太原",2054],["哈尔滨",1889],["贵阳",1839],["海口",847]]},"汽车行业":{"code":4206000,"nature":[["民营",96.0],["国有",0.1],["上市公司",0.4],["合资",1.1],["外资",2.4]],"city":[["上海",4414],["广州",3589],["北京",2982],["成都",2909],["重庆",2901],["深圳",2899],["武汉",2807],["苏州",2559],["杭州",2317],["东莞",2147],["郑州",2031],["长沙",1990],["宁波",1888],["合肥",1871],["佛山",1820],["南京",1808],["西安",1802],["天津",1767],["青岛",1697],["沈阳",1594],["长春",1566],["济南",1344],["无锡",1288],["昆明",1227],["常州",1171],["南昌",1010],["南宁",1009],["贵阳",934],["哈尔滨",930],["石家庄",919],["福州",883],["厦门",873],["大连",834],["嘉兴",789],["太原",718],["海口",519]]},"半导体行业":{"code":4207000,"nature":[["民营",80.3],["国有",0.4],["上市公司",4.3],["合资",3.5],["外资",11.5]],"city":[["深圳",2316],["上海",1503],["北京",907],["苏州",906],["成都",672],["西安",534],["武汉",532],["南京",526],["杭州",503],["无锡",480],["合肥",473],["广州",419],["东莞",326],["重庆",322],["厦门",271],["青岛",250],["天津",249],["长沙",238],["宁波",227],["济南",156],["佛山",141],["郑州",131],["福州",124],["嘉兴",121],["常州",121],["南昌",106],["大连",104],["沈阳",104],["石家庄",98],["贵阳",66],["长春",65],["昆明",62],["哈尔滨",61],["太原",59],["南宁",55],["海口",24]]},"地产建筑行业":{"code":4208000,"nature":[["民营",98.3],["国有",0.4],["上市公司",0.2],["合资",0.3],["外资",0.7],["其他",0.1]],"city":[["上海",9892],["北京",9670],["成都",9452],["广州",7608],["武汉",7516],["深圳",7104],["西安",7061],["南京",5817],["杭州",5727],["苏州",5475],["郑州",5393],["重庆",5182],["天津",4426],["合肥",4404],["青岛",4360],["济南",4043],["长沙",4022],["昆明",3242],["沈阳",3226],["佛山",3028],["石家庄",3009],["无锡",2869],["东莞",2756],["宁波",2720],["南昌",2471],["太原",2460],["福州",2318],["贵阳",2151],["南宁",2094],["长春",2039],["大连",1827],["哈尔滨",1749],["常州",1694],["厦门",1626],["海口",1603],["嘉兴",1481]]},"能源化工业":{"code":4209000,"nature":[["民营",90.8],["国有",0.4],["上市公司",1.6],["合资",2.0],["外资",5.2]],"city":[["上海",3442],["深圳",3258],["东莞",2984],["广州",2800],["苏州",2649],["北京",2384],["成都",2079],["武汉",1862],["南京",1829],["西安",1796],["天津",1763],["杭州",1723],["佛山",1609],["青岛",1507],["郑州",1479],["无锡",1461],["宁波",1448],["合肥",1409],["重庆",1403],["济南",1380],["长沙",1342],["常州",1168],["沈阳",1127],["石家庄",1093],["昆明",908],["南昌",806],["太原",797],["福州",778],["厦门",757],["大连",710],["嘉兴",665],["南宁",656],["长春",633],["哈尔滨",616],["贵阳",600],["海口",400]]},"物流运输业":{"code":4210000,"nature":[["民营",96.5],["国有",0.4],["上市公司",0.2],["合资",0.6],["外资",2.3]],"city":[["上海",7240],["深圳",7153],["广州",5773],["北京",4038],["青岛",3708],["成都",3245],["宁波",3195],["苏州",3160],["武汉",2976],["杭州",2965],["天津",2916],["东莞",2795],["南京",2481],["郑州",2420],["重庆",2263],["西安",2252],["佛山",2117],["长沙",2104],["合肥",1907],["无锡",1839],["济南",1741],["厦门",1633],["沈阳",1578],["石家庄",1442],["大连",1396],["昆明",1255],["常州",1241],["福州",1237],["南昌",1056],["嘉兴",1039],["南宁",986],["哈尔滨",951],["长春",926],["贵阳",861],["太原",844],["海口",556]]},"专业服务业":{"code":4211000,"nature":[["民营",97.9],["国有",0.2],["合资",0.2],["外资",1.7]],"city":[["北京",12507],["上海",12249],["深圳",9343],["广州",9015],["成都",8326],["武汉",7111],["杭州",6520],["苏州",6432],["南京",5645],["西安",5583],["郑州",5360],["长沙",5058],["重庆",5030],["合肥",4885],["天津",4629],["青岛",4558],["济南",4474],["东莞",3941],["无锡",3455],["宁波",3428],["佛山",3352],["沈阳",3296],["昆明",3242],["石家庄",3117],["南昌",3013],["厦门",2663],["常州",2648],["贵阳",2555],["福州",2462],["太原",2460],["大连",2270],["长春",2268],["南宁",2241],["哈尔滨",1889],["嘉兴",1869],["海口",1234]]},"休闲服务业":{"code":4212000,"nature":[["民营",98.6],["国有",0.2],["合资",0.3],["外资",0.9]],"city":[["北京",10992],["成都",10594],["深圳",10436],["上海",10131],["广州",8219],["重庆",7997],["杭州",7612],["武汉",7606],["长沙",6392],["西安",6202],["苏州",5889],["南京",5547],["青岛",5483],["郑州",5413],["东莞",4623],["沈阳",4589],["合肥",4514],["天津",4411],["济南",4286],["宁波",3993],["南宁",3876],["昆明",3784],["无锡",3499],["佛山",3456],["哈尔滨",3315],["长春",3221],["厦门",3154],["福州",3040],["大连",2969],["贵阳",2872],["石家庄",2814],["南昌",2521],["太原",2496],["常州",2246],["海口",2026],["嘉兴",1986]]},"文化传媒业":{"code":4213000,"nature":[["民营",99.0],["国有",0.2],["上市公司",0.1],["合资",0.2],["外资",0.5]],"city":[["北京",8972],["上海",6446],["广州",5042],["深圳",4388],["成都",4277],["杭州",3855],["武汉",3348],["重庆",2886],["郑州",2767],["南京",2702],["长沙",2687],["西安",2563],["苏州",2124],["青岛",1877],["济南",1859],["合肥",1825],["沈阳",1641],["东莞",1626],["天津",1581],["石家庄",1569],["佛山",1534],["昆明",1498],["宁波",1317],["厦门",1198],["南昌",1169],["南宁",1166],["太原",1132],["长春",1126],["福州",1106],["无锡",1097],["哈尔滨",1056],["大连",925],["贵阳",901],["常州",693],["海口",563],["嘉兴",546]]},"教育行业":{"code":4214000,"nature":[["民营",99.6],["国有",0.1],["上市公司",0.2],["外资",0.1]],"city":[["成都",720],["深圳",674],["北京",628],["上海",626],["广州",591],["南京",555],["天津",540],["武汉",534],["杭州",507],["苏州",506],["重庆",477],["西安",453],["长沙",448],["青岛",446],["济南",379],["郑州",357],["宁波",335],["东莞",333],["长春",299],["无锡",291],["昆明",268],["佛山",264],["大连",243],["沈阳",236],["合肥",229],["石家庄",224],["南昌",202],["常州",199],["哈尔滨",196],["福州",168],["南宁",159],["贵阳",152],["嘉兴",150],["太原",141],["海口",139],["厦门",96]]},"其他行业":{"code":4215000,"nature":[["民营",96.6],["国有",0.4],["上市公司",0.6],["合资",1.0],["外资",1.3],["其他",0.1]],"city":[["北京",3271],["上海",3085],["成都",3037],["广州",2797],["武汉",2315],["深圳",2282],["南京",2127],["郑州",2069],["杭州",2050],["西安",2035],["苏州",1959],["长沙",1778],["重庆",1690],["济南",1592],["合肥",1550],["青岛",1473],["昆明",1352],["石家庄",1291],["天津",1254],["无锡",1112],["沈阳",1098],["东莞",1036],["福州",973],["佛山",972],["南宁",966],["太原",959],["南昌",953],["哈尔滨",940],["宁波",864],["贵阳",830],["长春",794],["常州",685],["厦门",623],["大连",583],["海口",544],["嘉兴",482]]}}
+;
+
+const NATURE_COLOR = {
+  "民营":"#A23B3B",
+  "国有":"#1B2A4A",
+  "上市公司":"#B98F1F",
+  "合资":"#3E6B63",
+  "外资":"#6E7480",
+  "其他":"#8B8577"
+};
+
+const industries = Object.keys(DATA);
+const indexList = document.getElementById('indexList');
+
+industries.forEach((name, i) => {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.className = 'index-item';
+  btn.dataset.name = name;
+  btn.innerHTML = `<span class="idx-code">${String(i+1).padStart(2,'0')}</span><span>${name}</span>`;
+  btn.addEventListener('click', () => render(name));
+  li.appendChild(btn);
+  indexList.appendChild(li);
+});
+
+function setActive(name){
+  document.querySelectorAll('.index-item').forEach(el=>{
+    el.classList.toggle('active', el.dataset.name === name);
+  });
+}
+
+const NATURE_ORDER = ["民营","国有","上市公司","合资","外资","其他"];
+const DONUT_R = 90;
+const DONUT_C = 2 * Math.PI * DONUT_R;
+let donutBuilt = false;
+
+function buildDonut(nature){
+  const map = {};
+  nature.forEach(([n,v]) => { map[n] = v; });
+
+  const svg = document.getElementById('donutSvg');
+  const tooltip = document.getElementById('donutTooltip');
+
+  if(!donutBuilt){
+    // build once: track ring + one arc per fixed category, order stays stable so
+    // CSS transitions can smoothly morph the dasharray/dashoffset between industries
+    let html = `<circle cx="105" cy="105" r="${DONUT_R}" fill="none" stroke="rgba(27,42,74,0.06)" stroke-width="30"/>`;
+    html += `<g transform="rotate(-90 105 105)">`;
+    NATURE_ORDER.forEach(n => {
+      html += `<circle class="donut-arc" data-nature="${n}" cx="105" cy="105" r="${DONUT_R}" fill="none" stroke="${NATURE_COLOR[n]}" stroke-width="30" stroke-dasharray="0 ${DONUT_C.toFixed(2)}" stroke-dashoffset="0" stroke-linecap="butt"/>`;
+    });
+    html += `</g>`;
+    svg.innerHTML = html;
+    donutBuilt = true;
+
+    svg.querySelectorAll('.donut-arc').forEach(arc => {
+      arc.addEventListener('mouseenter', () => highlightNature(arc.dataset.nature, arc));
+      arc.addEventListener('mouseleave', () => unhighlightNature());
+    });
+  }
+
+  let acc = 0;
+  NATURE_ORDER.forEach(n => {
+    const v = map[n] || 0;
+    const arc = svg.querySelector(`.donut-arc[data-nature="${n}"]`);
+    const len = DONUT_C * v / 100;
+    const offset = -(acc / 100 * DONUT_C);
+    arc.setAttribute('stroke-dasharray', `${len.toFixed(2)} ${(DONUT_C - len).toFixed(2)}`);
+    arc.setAttribute('stroke-dashoffset', offset.toFixed(2));
+    arc.dataset.value = v.toFixed(1);
+    acc += v;
+  });
+}
+
+function highlightNature(n, arcEl){
+  document.querySelectorAll('.donut-arc').forEach(el => el.classList.toggle('hover', el === arcEl || el.dataset.nature === n));
+  document.querySelectorAll('#legendTable tr').forEach(tr => tr.classList.toggle('hover', tr.dataset.nature === n));
+
+  const v = arcEl ? arcEl.dataset.value : null;
+  if(v !== null){
+    const donutCenter = document.getElementById('donutCenter');
+    document.getElementById('donutPct').textContent = Number(v).toFixed(1) + '%';
+    document.getElementById('donutLbl').textContent = n + '企业占比';
+    donutCenter.classList.add('pulse');
+
+    const tooltip = document.getElementById('donutTooltip');
+    tooltip.innerHTML = `${n} · <b>${Number(v).toFixed(1)}%</b>`;
+    tooltip.style.left = '105px';
+    tooltip.style.top = '30px';
+    tooltip.classList.add('show');
+  }
+}
+
+function unhighlightNature(){
+  document.querySelectorAll('.donut-arc').forEach(el => el.classList.remove('hover'));
+  document.querySelectorAll('#legendTable tr').forEach(tr => tr.classList.remove('hover'));
+  document.getElementById('donutCenter').classList.remove('pulse');
+  document.getElementById('donutTooltip').classList.remove('show');
+  // restore the top-share display
+  const rec = DATA[document.querySelector('.index-item.active')?.dataset.name];
+  if(rec){
+    const top = rec.nature.slice().sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('donutPct').textContent = top[1].toFixed(1) + '%';
+    document.getElementById('donutLbl').textContent = top[0] + '企业占比';
+  }
+}
+
+function animateNumber(el, from, to, duration, fmt){
+  const start = performance.now();
+  function step(now){
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = from + (to - from) * eased;
+    el.textContent = fmt ? fmt(val) : Math.round(val).toLocaleString();
+    if(t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function playRecordEnter(){
+  const record = document.querySelector('#page-industry .record');
+  record.classList.remove('anim-in');
+  void record.offsetWidth;
+  record.classList.add('anim-in');
+}
+
+function render(name){
+  const rec = DATA[name];
+  setActive(name);
+  playRecordEnter();
+
+  document.getElementById('recTitle').textContent = name;
+  document.getElementById('recTag').textContent = '产业档案';
+  const sealEl = document.getElementById('sealName');
+  sealEl.textContent = name;
+  const len = name.length;
+  const sealFont = len <= 4 ? 17 : len === 5 ? 14 : len === 6 ? 12 : 10.5;
+  sealEl.style.fontSize = sealFont + 'px';
+
+  buildDonut(rec.nature);
+  const top = rec.nature.slice().sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('donutPct').textContent = top[1].toFixed(1) + '%';
+  document.getElementById('donutLbl').textContent = top[0] + '企业占比';
+
+  const legendTable = document.getElementById('legendTable');
+  legendTable.innerHTML = '';
+  rec.nature.slice().sort((a,b)=>b[1]-a[1]).forEach(([n,v])=>{
+    const tr = document.createElement('tr');
+    tr.dataset.nature = n;
+    tr.innerHTML = `<td><span class="sw" style="background:${NATURE_COLOR[n]||'#999'}"></span><span class="nm">${n}</span></td><td class="val">${v.toFixed(1)}%</td>`;
+    tr.addEventListener('mouseenter', () => highlightNature(n, document.querySelector(`.donut-arc[data-nature="${n}"]`)));
+    tr.addEventListener('mouseleave', unhighlightNature);
+    legendTable.appendChild(tr);
+  });
+
+  const cityList = document.getElementById('cityList');
+  cityList.innerHTML = '';
+  const max = rec.city[0][1];
+  document.getElementById('cityCount').textContent = `共 ${rec.city.length} 城 · 按数量排序`;
+  rec.city.forEach(([city, cnt], i) => {
+    const row = document.createElement('li');
+    row.className = 'city-row';
+    const pct = (cnt / max * 100).toFixed(1);
+    row.innerHTML = `
+      <span class="rank ${i<3?'top':''}">${String(i+1).padStart(2,'0')}</span>
+      <span class="name">${city}</span>
+      <span class="bartrack"><span class="barfill" data-pct="${pct}" style="width:0%"></span></span>
+      <span class="count" data-target="${cnt}">0</span>
+    `;
+    cityList.appendChild(row);
+  });
+
+  // trigger bar + counter animations after the rows exist in the DOM
+  requestAnimationFrame(() => {
+    cityList.querySelectorAll('.barfill').forEach((el, i) => {
+      setTimeout(() => { el.style.width = el.dataset.pct + '%'; }, i * 12);
+    });
+    cityList.querySelectorAll('.count').forEach((el, i) => {
+      const target = Number(el.dataset.target);
+      setTimeout(() => animateNumber(el, 0, target, 650), i * 12);
+    });
+  });
+}
+
+document.getElementById('todayTag').textContent = new Date().toLocaleDateString('zh-CN', {year:'numeric', month:'2-digit', day:'2-digit'}).replace(/\//g,'.');
+
+render(industries[0]);
+
+/* ================= Salary page ================= */
+const SALARY_DATA = {"IT类":[{"stage":"专科","avg":6432.0,"items":[]},{"stage":"本科","avg":7623.0,"items":[{"tier":"普通院校","val":6812.0},{"tier":"重点院校","val":9460.0}]},{"stage":"硕士","avg":12254.0,"items":[{"tier":"普通院校","val":11088.0},{"tier":"重点院校","val":14929.0}]}],"研发类":[{"stage":"专科","avg":5745.0,"items":[]},{"stage":"本科","avg":7217.0,"items":[{"tier":"普通院校","val":6425.0},{"tier":"重点院校","val":8947.0}]},{"stage":"硕士","avg":10293.0,"items":[{"tier":"普通院校","val":8903.0},{"tier":"重点院校","val":12576.0}]},{"stage":"博士","avg":21971.0,"items":[{"tier":"普通院校","val":20364.0},{"tier":"重点院校","val":26071.0}]}],"金融类":[{"stage":"专科","avg":6133.0,"items":[]},{"stage":"本科","avg":7008.0,"items":[{"tier":"普通院校","val":6257.0},{"tier":"重点院校","val":8662.0}]}],"传媒类":[{"stage":"专科","avg":5776.0,"items":[]},{"stage":"本科","avg":7322.0,"items":[{"tier":"普通院校","val":6612.0},{"tier":"重点院校","val":8773.0}]}],"服务类":[{"stage":"专科","avg":6155.0,"items":[]},{"stage":"本科","avg":7549.0,"items":[{"tier":"普通院校","val":6697.0},{"tier":"重点院校","val":9383.0}]}],"工程类":[{"stage":"专科","avg":5786.0,"items":[]},{"stage":"本科","avg":6976.0,"items":[{"tier":"普通院校","val":6230.0},{"tier":"重点院校","val":8507.0}]},{"stage":"硕士","avg":10939.0,"items":[{"tier":"普通院校","val":9732.0},{"tier":"重点院校","val":13120.0}]},{"stage":"博士","avg":20700.0,"items":[{"tier":"普通院校","val":19665.0},{"tier":"重点院校","val":22846.0}]}],"生产类":[{"stage":"专科","avg":5554.0,"items":[]},{"stage":"本科","avg":6700.0,"items":[{"tier":"普通院校","val":5979.0},{"tier":"重点院校","val":8182.0}]},{"stage":"硕士","avg":10574.0,"items":[{"tier":"普通院校","val":9651.0},{"tier":"重点院校","val":13356.0}]}],"市场类":[{"stage":"专科","avg":5688.0,"items":[]},{"stage":"本科","avg":7009.0,"items":[{"tier":"普通院校","val":6236.0},{"tier":"重点院校","val":8616.0}]},{"stage":"硕士","avg":11319.0,"items":[{"tier":"普通院校","val":10533.0},{"tier":"重点院校","val":13905.0}]}],"销售类":[{"stage":"专科","avg":6336.0,"items":[]},{"stage":"本科","avg":7141.0,"items":[{"tier":"普通院校","val":6410.0},{"tier":"重点院校","val":8866.0}]},{"stage":"硕士","avg":11445.0,"items":[{"tier":"普通院校","val":10614.0},{"tier":"重点院校","val":13918.0}]}],"客服类":[{"stage":"专科","avg":5465.0,"items":[]}],"支持类":[{"stage":"专科","avg":5505.0,"items":[]},{"stage":"本科","avg":6968.0,"items":[{"tier":"普通院校","val":6204.0},{"tier":"重点院校","val":8577.0}]},{"stage":"硕士","avg":9555.0,"items":[{"tier":"普通院校","val":8608.0},{"tier":"重点院校","val":11621.0}]}]};
+const functions = Object.keys(SALARY_DATA);
+const indexListSalary = document.getElementById('indexListSalary');
+
+functions.forEach((name, i) => {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.className = 'index-item';
+  btn.dataset.name = name;
+  btn.innerHTML = `<span class="idx-code">${String(i+1).padStart(2,'0')}</span><span>${name}</span>`;
+  btn.addEventListener('click', () => renderSalary(name));
+  li.appendChild(btn);
+  indexListSalary.appendChild(li);
+});
+
+function setActiveSalary(name){
+  indexListSalary.querySelectorAll('.index-item').forEach(el=>{
+    el.classList.toggle('active', el.dataset.name === name);
+  });
+}
+
+function buildCurve(stages){
+  const W = 210, H = 100, padL = 10, padR = 10, padT = 14, padB = 20;
+  const vals = stages.map(s => s.avg);
+  const max = Math.max(...vals), min = Math.min(...vals);
+  const span = Math.max(max - min, 1);
+  const stepX = (W - padL - padR) / Math.max(stages.length - 1, 1);
+
+  const pts = stages.map((s, i) => {
+    const x = padL + stepX * i;
+    const y = padT + (1 - (s.avg - min) / span) * (H - padT - padB);
+    return {x, y, s};
+  });
+
+  const line = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const area = `${padL},${H-padB} ${line} ${pts[pts.length-1].x.toFixed(1)},${H-padB}`;
+
+  let svg = `<polygon points="${area}" fill="rgba(162,59,59,0.12)"/>`;
+  svg += `<polyline id="curveLine" points="${line}" fill="none" stroke="#A23B3B" stroke-width="1.6"/>`;
+  pts.forEach((p, i) => {
+    svg += `<circle class="curve-dot" data-i="${i}" style="animation-delay:${0.35 + i*0.08}s" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6" fill="#101B33"/>`;
+    svg += `<circle class="curve-hit" data-i="${i}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9"/>`;
+    svg += `<text x="${p.x.toFixed(1)}" y="${H-5}" font-size="8.5" text-anchor="middle" fill="#5B5A50" font-family="Noto Sans SC, sans-serif">${p.s.stage}</text>`;
+  });
+  return {svg, pts};
+}
+
+function animateCurveDraw(){
+  const line = document.getElementById('curveLine');
+  if(!line || !line.getTotalLength) return;
+  if(line.getClientRects().length === 0) return; // page not visible yet, skip (no layout box to measure)
+  const len = line.getTotalLength();
+  line.style.transition = 'none';
+  line.style.strokeDasharray = len;
+  line.style.strokeDashoffset = len;
+  void line.getBoundingClientRect();
+  line.style.transition = 'stroke-dashoffset .7s cubic-bezier(.4,0,.2,1)';
+  requestAnimationFrame(() => { line.style.strokeDashoffset = 0; });
+}
+
+function bindCurveInteraction(pts){
+  const svgEl = document.getElementById('curveSvg');
+  const tip = document.getElementById('curveTooltip');
+
+  function showTip(p){
+    tip.innerHTML = `${p.s.stage} · 月薪 <b>¥${Math.round(p.s.avg).toLocaleString()}</b>`;
+    tip.style.left = p.x + 'px';
+    tip.style.top = p.y + 'px';
+    tip.classList.add('show');
+    svgEl.querySelectorAll('.curve-dot').forEach(el=>{
+      el.setAttribute('r', el.dataset.i === String(p.i) ? '4' : '2.6');
+    });
+  }
+  function hideTip(){
+    tip.classList.remove('show');
+    svgEl.querySelectorAll('.curve-dot').forEach(el => el.setAttribute('r','2.6'));
+  }
+
+  svgEl.querySelectorAll('.curve-hit').forEach(hit => {
+    const i = Number(hit.dataset.i);
+    const p = pts[i];
+    p.i = i;
+    hit.addEventListener('mouseenter', () => showTip(p));
+    hit.addEventListener('mouseleave', hideTip);
+    hit.addEventListener('touchstart', (e) => { e.preventDefault(); showTip(p); }, {passive:false});
+  });
+  svgEl.addEventListener('mouseleave', hideTip);
+}
+
+function playSalaryRecordEnter(){
+  const record = document.querySelector('#page-salary .record');
+  record.classList.remove('anim-in');
+  void record.offsetWidth;
+  record.classList.add('anim-in');
+}
+
+function renderSalary(name){
+  const stages = SALARY_DATA[name];
+  setActiveSalary(name);
+  playSalaryRecordEnter();
+
+  document.getElementById('salTitle').textContent = name;
+  document.getElementById('salTag').textContent = '薪酬档案 · 共' + stages.length + '个学历阶段';
+
+  const curve = buildCurve(stages);
+  document.getElementById('curveSvg').innerHTML = curve.svg;
+  bindCurveInteraction(curve.pts);
+  requestAnimationFrame(animateCurveDraw);
+
+  const maxAvg = Math.max(...stages.map(s => s.avg));
+  const summary = document.getElementById('stageSummary');
+  summary.innerHTML = '';
+  stages.forEach(s => {
+    const pct = (s.avg / maxAvg * 100).toFixed(1);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="snm">${s.stage}</td>
+      <td class="sbar"><div class="sbartrack"><div class="sbarfill" data-pct="${pct}" style="width:0%"></div></div></td>
+      <td class="sval">¥<span class="count-val" data-target="${Math.round(s.avg)}">0</span></td>
+    `;
+    summary.appendChild(tr);
+  });
+
+  const allVals = stages.flatMap(s => [s.avg, ...s.items.map(it => it.val)]);
+  const maxAll = Math.max(...allVals);
+  const tierBlocks = document.getElementById('tierBlocks');
+  tierBlocks.innerHTML = '';
+  document.getElementById('tierNote').textContent = `共 ${stages.length} 个学历阶段`;
+
+  stages.forEach((s, bi) => {
+    const block = document.createElement('div');
+    block.className = 'stage-block';
+    block.style.animationDelay = (bi * 0.07) + 's';
+    let rows = '';
+    if(s.items.length){
+      s.items.forEach(it => {
+        const cls = it.tier === '普通院校' ? 'ordinary' : 'key';
+        const pct = (it.val / maxAll * 100).toFixed(1);
+        rows += `
+          <div class="tier-row ${cls}">
+            <span class="tname">${it.tier}</span>
+            <span class="ttrack"><span class="tfill" data-pct="${pct}" style="width:0%"></span></span>
+            <span class="tval">¥${Math.round(it.val).toLocaleString()}</span>
+          </div>`;
+      });
+    } else {
+      const pct = (s.avg / maxAll * 100).toFixed(1);
+      rows = `
+        <div class="tier-row ordinary">
+          <span class="tname">不区分院校</span>
+          <span class="ttrack"><span class="tfill" data-pct="${pct}" style="width:0%"></span></span>
+          <span class="tval">¥${Math.round(s.avg).toLocaleString()}</span>
+        </div>`;
+    }
+    block.innerHTML = `
+      <div class="stage-block-head">
+        <span class="sname">${s.stage}</span>
+        <span class="savg">月薪 <b>¥${Math.round(s.avg).toLocaleString()}</b></span>
+      </div>
+      ${rows}
+    `;
+    tierBlocks.appendChild(block);
+  });
+
+  // trigger bar-fill and counter animations once elements are in the DOM
+  requestAnimationFrame(() => {
+    document.querySelectorAll('#stageSummary .sbarfill').forEach((el, i) => {
+      setTimeout(() => { el.style.width = el.dataset.pct + '%'; }, i * 40);
+    });
+    document.querySelectorAll('#stageSummary .count-val').forEach((el, i) => {
+      const target = Number(el.dataset.target);
+      setTimeout(() => animateNumber(el, 0, target, 650), i * 40);
+    });
+    document.querySelectorAll('#tierBlocks .tfill').forEach((el, i) => {
+      setTimeout(() => { el.style.width = el.dataset.pct + '%'; }, 150 + i * 40);
+    });
+  });
+}
+
+renderSalary(functions[0]);
+
+/* ================= Tab switching ================= */
+const tabIndustry = document.getElementById('tabIndustry');
+const tabSalary = document.getElementById('tabSalary');
+const pageIndustry = document.getElementById('page-industry');
+const pageSalary = document.getElementById('page-salary');
+
+function switchPage(page){
+  const toIndustry = page === 'industry';
+  const showEl = toIndustry ? pageIndustry : pageSalary;
+  const hideEl = toIndustry ? pageSalary : pageIndustry;
+
+  if(!hideEl.classList.contains('hidden')){
+    hideEl.classList.add('fade-out');
+    setTimeout(() => { hideEl.classList.add('hidden'); }, 320);
+  }
+
+  showEl.classList.remove('hidden');
+  showEl.classList.add('fade-out');
+  void showEl.offsetWidth; // force reflow so the transition below actually runs
+  requestAnimationFrame(() => {
+    showEl.classList.remove('fade-out');
+    if(!toIndustry) requestAnimationFrame(animateCurveDraw); // salary page just became visible: (re)play the curve draw-in
+  });
+
+  tabIndustry.classList.toggle('active', toIndustry);
+  tabSalary.classList.toggle('active', !toIndustry);
+}
+tabIndustry.addEventListener('click', () => switchPage('industry'));
+tabSalary.addEventListener('click', () => switchPage('salary'));
+</script>
+</body>
+</html>
