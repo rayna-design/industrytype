@@ -607,6 +607,82 @@
     from{opacity:0; transform:translateY(8px);}
     to{opacity:1; transform:translateY(0);}
   }
+
+  /* ---------- 国考职位图谱 (公考) ---------- */
+  .gk-stats{
+    display:flex;
+    gap:26px;
+    flex-wrap:wrap;
+    font-family:"JetBrains Mono",monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    letter-spacing:0.02em;
+    margin-top:10px;
+  }
+  .gk-stats b{color:var(--indigo-deep); font-weight:700; font-size:16px;}
+  .gk-stats b.seal-c{color:var(--seal);}
+
+  /* org / province ranking */
+  .org-list{list-style:none; margin:0; padding:0;}
+  .org-row{
+    display:grid;
+    grid-template-columns:26px minmax(0,1fr) 92px 58px;
+    align-items:center;
+    gap:10px;
+    padding:6px 0;
+    border-radius:2px;
+    transition:background .15s ease;
+  }
+  .org-row:hover{background:rgba(27,42,74,0.05);}
+  .org-row .rank{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-soft);}
+  .org-row .rank.top{color:var(--seal); font-weight:700;}
+  .org-row .name{
+    font-size:13px;
+    color:var(--ink);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .org-row .bartrack{position:relative; height:14px; background:rgba(27,42,74,0.06);}
+  .org-row .barfill{
+    position:absolute; left:0; top:0; bottom:0; width:0%;
+    background:linear-gradient(90deg, var(--indigo) 0%, var(--indigo-deep) 100%);
+    transition:width .75s cubic-bezier(.25,.8,.3,1);
+  }
+  .org-row:nth-child(-n+3) .barfill{
+    background:linear-gradient(90deg, var(--seal) 0%, var(--seal-deep) 100%);
+  }
+  .org-row .count{
+    font-family:"JetBrains Mono",monospace; font-size:12px;
+    text-align:right; color:var(--ink-soft);
+    transition:color .15s ease;
+  }
+  .org-row:hover .count{color:var(--seal);}
+
+  /* structure stacked bars */
+  .gk-structure{
+    margin-top:30px;
+    padding-top:22px;
+    border-top:1px solid var(--line);
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:34px;
+  }
+  @media (max-width:760px){ .gk-structure{grid-template-columns:1fr;} }
+  .gk-struct-block .panel-label{margin-bottom:14px;}
+  .stackbar{
+    display:flex;
+    height:22px;
+    width:100%;
+    background:rgba(27,42,74,0.06);
+    overflow:hidden;
+  }
+  .stackbar .seg{height:100%; width:0%; transition:width .7s cubic-bezier(.25,.8,.3,1);}
+  .stack-legend{margin-top:13px; display:flex; flex-direction:column; gap:7px;}
+  .stack-legend .row{display:flex; align-items:center; gap:8px; font-size:12.5px;}
+  .stack-legend .sw{width:10px; height:10px; border-radius:2px; flex:none;}
+  .stack-legend .nm{color:var(--ink); flex:1;}
+  .stack-legend .val{font-family:"JetBrains Mono",monospace; color:var(--indigo-deep); font-weight:700;}
 </style>
 </head>
 <body>
@@ -623,7 +699,7 @@
     </div>
   </div>
   <div class="sub-rule">
-    <span>企业性质普查　×　城市分布统计　×　学历薪酬档案</span>
+    <span>企业性质普查　×　城市分布统计　×　学历薪酬档案　×　国考职位分布</span>
     <span id="todayTag"></span>
   </div>
 
@@ -633,6 +709,9 @@
     </button>
     <button class="tab-btn" data-page="salary" id="tabSalary">
       学历薪酬对照<span class="en">目录二 · 薪酬</span>
+    </button>
+    <button class="tab-btn" data-page="gk" id="tabGK">
+      国考职位图谱<span class="en">目录三 · 公考</span>
     </button>
   </div>
 
@@ -721,6 +800,67 @@
 
       <div class="footnote">
         注：数据为各职能类型在不同学历层级下的平均薪资（元/月）；专科阶段暂不区分院校层次；本科、硕士、博士阶段按普通院校与重点院校分别统计，"月薪"为该学历层级不区分院校的整体平均值。
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <section class="page hidden" id="page-gk">
+  <div class="layout">
+    <div class="index-panel">
+      <div class="index-head">地区索引</div>
+      <ul class="index-list" id="gkIndexList"></ul>
+    </div>
+
+    <div class="record">
+      <div class="record-head">
+        <div class="record-title">
+          <span id="gkTitle">—</span>
+          <span class="tag" id="gkTag">职位档案</span>
+          <div class="gk-stats" id="gkStats"></div>
+        </div>
+        <div class="seal">
+          <div class="seal-text" id="gkSealName">—</div>
+        </div>
+      </div>
+
+      <div class="panels">
+        <div>
+          <div class="panel-label">学历要求构成 <span class="n">按招录人数</span></div>
+          <div class="donut-wrap">
+            <div class="donut" id="gkDonut" style="position:relative;">
+              <svg class="donut-svg" id="gkDonutSvg" viewBox="0 0 210 210"></svg>
+              <div class="donut-center" id="gkDonutCenter">
+                <div class="pct" id="gkDonutPct">—</div>
+                <div class="lbl" id="gkDonutLbl">最高占比学历</div>
+              </div>
+              <div class="donut-tooltip" id="gkDonutTooltip"></div>
+            </div>
+            <table class="legend" id="gkLegendTable"></table>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel-label"><span id="gkRankLabel">招录系统排行</span> <span class="n" id="gkRankNote">按招录人数</span></div>
+          <ul class="org-list" id="gkRankList"></ul>
+        </div>
+      </div>
+
+      <div class="gk-structure">
+        <div class="gk-struct-block">
+          <div class="panel-label">职位类别构成 <span class="n">按招录人数</span></div>
+          <div class="stackbar" id="gkCatStack"></div>
+          <div class="stack-legend" id="gkCatLegend"></div>
+        </div>
+        <div class="gk-struct-block">
+          <div class="panel-label">政治面貌要求 <span class="n">按招录人数</span></div>
+          <div class="stackbar" id="gkPoliStack"></div>
+          <div class="stack-legend" id="gkPoliLegend"></div>
+        </div>
+      </div>
+
+      <div class="footnote">
+        注：数据来源于 2026 年国家公务员考试职位表（部分）；"招录人数"为各职位计划录用人数之和；学历要求、职位类别、政治面貌构成均按计划招录人数加权统计；招录系统排行列出该地区计划招录人数最多的用人机关。
       </div>
     </div>
   </div>
@@ -1099,35 +1239,244 @@ function renderSalary(name){
 
 renderSalary(functions[0]);
 
+/* ================= 国考职位图谱 (公考) ================= */
+const GK_DATA = {"meta":{"totalPos":6827,"totalHead":10984,"provCount":31,"deptCount":322},"provOrder":["四川","云南","新疆","陕西","贵州","甘肃","重庆","北京","广东","河北","山东","西藏","内蒙古","青海","吉林","河南","广西","宁夏","江苏","山西","辽宁","黑龙江","湖北","浙江","江西","福建","湖南","安徽","上海","天津","海南"],"national":{"pos":6827,"head":10984,"edu":[["本科及以上",7002],["仅限本科",1884],["硕士研究生及以上",1357],["本科或硕士研究生",385],["仅限硕士研究生",284],["仅限大专",35],["大专或本科",16],["仅限博士研究生",15],["大专及以上",6]],"cat":[["行政执法类",6663],["市（地）级及以下直属机构综合管理类",3053],["中央机关及其省级直属机构综合管理类",1268]],"poli":[["不限",9088],["中共党员或共青团员",1272],["中共党员",624]],"exp":[["无限制",9053],["二年",1779],["三年",70],["一年",55],["五年以上",27]],"ratio":[["3:1",6198],["5:1",495],["4:1",131],["8:1",3]],"depts":[["国家税务总局四川省税务局",1400],["国家税务总局云南省税务局",1000],["国家税务总局陕西省税务局",700],["国家税务总局新疆维吾尔自治区税务局",700],["国家税务总局甘肃省税务局",500],["国家税务总局贵州省税务局",450],["国家税务总局重庆市税务局",400],["新疆出入境边防检查总站",300],["国家税务总局青海省税务局",200],["国家金融监督管理总局河北监管局",183],["国家金融监督管理总局新疆监管局",183],["西藏出入境边防检查总站",180],["国家金融监督管理总局山东监管局",161],["吉林出入境边防检查总站",150]],"provRank":[["四川",1560],["云南",1290],["新疆",1268],["陕西",839],["贵州",612],["甘肃",599],["重庆",457],["北京",339],["广东",311],["河北",278],["山东",269],["西藏",262],["内蒙古",255],["青海",244],["吉林",231],["河南",229],["广西",198],["宁夏",181],["江苏",173],["山西",167],["辽宁",167],["黑龙江",161],["湖北",135],["浙江",123],["江西",122],["福建",118],["湖南",118],["安徽",111],["上海",72],["天津",52],["海南",43]]},"provinces":{"四川":{"pos":773,"head":1560,"edu":[["本科及以上",1270],["硕士研究生及以上",206],["仅限本科",72],["仅限硕士研究生",9],["本科或硕士研究生",3]],"cat":[["行政执法类",1401],["市（地）级及以下直属机构综合管理类",102],["中央机关及其省级直属机构综合管理类",57]],"poli":[["不限",1536],["中共党员",21],["中共党员或共青团员",3]],"exp":[["无限制",1358],["二年",200],["三年",2]],"ratio":[["3:1",754],["5:1",16],["4:1",3]],"depts":[["国家税务总局四川省税务局",1400],["国家金融监督管理总局四川监管局",59],["国家统计局四川调查总队",37],["四川省气象局",17],["国家矿山安全监察局四川局",14],["中国证券监督管理委员会四川监管局",12],["四川省邮政管理局",6],["国家国防科技工业局",5],["四川出入境边防检查总站",3],["国家能源局四川监管办公室",2],["国家林业和草原局驻成都专员办",2],["四川省地震局",2],["国家粮食和物资储备局四川局",1]]},"云南":{"pos":968,"head":1290,"edu":[["本科及以上",1111],["仅限本科",104],["硕士研究生及以上",75]],"cat":[["行政执法类",1146],["市（地）级及以下直属机构综合管理类",125],["中央机关及其省级直属机构综合管理类",19]],"poli":[["不限",1117],["中共党员或共青团员",146],["中共党员",27]],"exp":[["无限制",1149],["二年",138],["三年",2],["五年以上",1]],"ratio":[["3:1",954],["5:1",10],["4:1",4]],"depts":[["国家税务总局云南省税务局",1000],["云南出入境边防检查总站",120],["国家金融监督管理总局云南监管局",97],["云南省气象局",18],["国家移民管理局瑞丽遣返中心",15],["国家统计局云南调查总队",13],["国家移民管理局常备力量第二总队",11],["中国证券监督管理委员会云南监管局",4],["国家粮食和物资储备局云南局",4],["云南省邮政管理局",4],["国家能源局云南监管办公室",2],["中国民用航空局西南地区管理局",1],["云南省地震局",1]]},"新疆":{"pos":494,"head":1268,"edu":[["本科及以上",806],["仅限本科",317],["硕士研究生及以上",110],["仅限大专",35]],"cat":[["行政执法类",1000],["市（地）级及以下直属机构综合管理类",214],["中央机关及其省级直属机构综合管理类",54]],"poli":[["不限",939],["中共党员或共青团员",300],["中共党员",29]],"exp":[["无限制",1108],["二年",137],["一年",23]],"ratio":[["3:1",471],["5:1",18],["4:1",5]],"depts":[["国家税务总局新疆维吾尔自治区税务局",700],["新疆出入境边防检查总站",300],["国家金融监督管理总局新疆监管局",183],["国家统计局新疆调查总队",32],["新疆维吾尔自治区气象局",25],["中国证券监督管理委员会新疆监管局",10],["新疆维吾尔自治区邮政管理局",8],["国家统计局新疆生产建设兵团调查总队",4],["中国民用航空局新疆管理局",3],["国家能源局新疆监管办公室",2],["国家林业和草原局驻乌鲁木齐专员办",1]]},"陕西":{"pos":361,"head":839,"edu":[["本科及以上",738],["仅限本科",57],["硕士研究生及以上",28],["仅限硕士研究生",16]],"cat":[["行政执法类",685],["市（地）级及以下直属机构综合管理类",109],["中央机关及其省级直属机构综合管理类",45]],"poli":[["不限",812],["中共党员",27]],"exp":[["无限制",722],["二年",107],["三年",7],["五年以上",3]],"ratio":[["3:1",337],["5:1",20],["4:1",4]],"depts":[["国家税务总局陕西省税务局",700],["国家金融监督管理总局陕西监管局",73],["陕西省气象局",25],["国家统计局陕西调查总队",18],["中国民用航空局西北地区管理局",5],["陕西省邮政管理局",4],["水利部黄河水利委员会",4],["中国证券监督管理委员会陕西监管局",3],["国家能源局西北监管局",3],["国家矿山安全监察局陕西局",2],["陕西省地震局",2]]},"贵州":{"pos":289,"head":612,"edu":[["本科及以上",476],["仅限本科",113],["硕士研究生及以上",19],["仅限硕士研究生",4]],"cat":[["行政执法类",450],["市（地）级及以下直属机构综合管理类",138],["中央机关及其省级直属机构综合管理类",24]],"poli":[["不限",598],["中共党员",14]],"exp":[["无限制",533],["二年",75],["三年",3],["五年以上",1]],"ratio":[["3:1",276],["5:1",8],["4:1",5]],"depts":[["国家税务总局贵州省税务局",450],["国家金融监督管理总局贵州监管局",121],["国家统计局贵州调查总队",15],["贵州省气象局",12],["中国证券监督管理委员会贵州监管局",4],["国家矿山安全监察局贵州局",3],["国家能源局贵州监管办公室",2],["贵州省邮政管理局",2],["国家粮食和物资储备局贵州局",1],["国家林业和草原局驻贵阳专员办",1],["中国民用航空局西南地区管理局",1]]},"甘肃":{"pos":278,"head":599,"edu":[["本科及以上",518],["仅限本科",58],["硕士研究生及以上",23]],"cat":[["行政执法类",500],["市（地）级及以下直属机构综合管理类",73],["中央机关及其省级直属机构综合管理类",26]],"poli":[["不限",593],["中共党员",6]],"exp":[["无限制",468],["二年",129],["五年以上",2]],"ratio":[["3:1",264],["5:1",9],["4:1",5]],"depts":[["国家税务总局甘肃省税务局",500],["国家金融监督管理总局甘肃监管局",58],["国家统计局甘肃调查总队",18],["甘肃省气象局",10],["中国证券监督管理委员会甘肃监管局",6],["中国民用航空局西北地区管理局",2],["甘肃省地震局",2],["国家能源局甘肃监管办公室",1],["兰州铁路监督管理局",1],["生态环境部西北核与辐射安全监督站",1]]},"重庆":{"pos":318,"head":457,"edu":[["本科及以上",427],["硕士研究生及以上",14],["仅限本科",14],["本科或硕士研究生",2]],"cat":[["行政执法类",340],["中央机关及其省级直属机构综合管理类",79],["市（地）级及以下直属机构综合管理类",38]],"poli":[["不限",448],["中共党员",9]],"exp":[["无限制",337],["二年",120]],"ratio":[["3:1",283],["5:1",34],["4:1",1]],"depts":[["国家税务总局重庆市税务局",400],["国家金融监督管理总局重庆监管局",20],["国家统计局重庆调查总队",15],["重庆市气象局",10],["中国证券监督管理委员会重庆监管局",8],["国家税务总局驻重庆特派员办事处",4]]},"北京":{"pos":174,"head":339,"edu":[["硕士研究生及以上",244],["本科及以上",48],["仅限硕士研究生",24],["仅限博士研究生",15],["本科或硕士研究生",6],["仅限本科",2]],"cat":[["中央机关及其省级直属机构综合管理类",267],["行政执法类",64],["市（地）级及以下直属机构综合管理类",8]],"poli":[["不限",136],["中共党员",110],["中共党员或共青团员",93]],"exp":[["无限制",266],["二年",67],["五年以上",3],["三年",3]],"ratio":[["5:1",129],["3:1",36],["4:1",6],["8:1",3]],"depts":[["国家知识产权局",64],["北京出入境边防检查总站",50],["国家金融监督管理总局北京监管局",40],["财政部",31],["公安部",27],["中国证券监督管理委员会北京监管局",12],["国家统计局北京调查总队",11],["国家移民管理局常备力量第三总队",10],["国家林业和草原局",10],["国家统计局",9],["国务院发展研究中心",9],["人力资源和社会保障部",7],["北京市邮政管理局",5],["国家移民管理局常备力量第一总队",4]]},"广东":{"pos":224,"head":311,"edu":[["本科及以上",96],["仅限本科",91],["硕士研究生及以上",75],["仅限硕士研究生",33],["本科或硕士研究生",16]],"cat":[["市（地）级及以下直属机构综合管理类",149],["行政执法类",103],["中央机关及其省级直属机构综合管理类",59]],"poli":[["不限",173],["中共党员或共青团员",107],["中共党员",31]],"exp":[["无限制",233],["二年",72],["五年以上",5],["三年",1]],"ratio":[["3:1",193],["5:1",30],["4:1",1]],"depts":[["国家金融监督管理总局广东监管局",82],["珠海出入境边防检查总站",55],["深圳出入境边防检查总站",40],["国家统计局广东调查总队",40],["中国证券监督管理委员会深圳监管局",25],["广州出入境边防检查总站",16],["中国证券监督管理委员会广东监管局",15],["广东省气象局",10],["广东省邮政管理局",6],["中国民用航空局中南地区管理局",5],["中国证券监督管理委员会深圳证券监管专员办事处",4],["水利部珠江水利委员会",4],["生态环境部华南核与辐射安全监督站",4],["国家林业和草原局驻广州专员办",2]]},"河北":{"pos":245,"head":278,"edu":[["本科及以上",151],["仅限本科",90],["硕士研究生及以上",26],["仅限硕士研究生",7],["本科或硕士研究生",4]],"cat":[["市（地）级及以下直属机构综合管理类",237],["中央机关及其省级直属机构综合管理类",31],["行政执法类",10]],"poli":[["不限",229],["中共党员",38],["中共党员或共青团员",11]],"exp":[["无限制",223],["二年",41],["三年",14]],"ratio":[["3:1",231],["5:1",10],["4:1",4]],"depts":[["国家金融监督管理总局河北监管局",183],["国家统计局河北调查总队",33],["河北省气象局",24],["河北出入境边防检查总站",10],["水利部海河水利委员会",9],["国家矿山安全监察局河北局",8],["中国证券监督管理委员会河北监管局",6],["河北省邮政管理局",3],["国家粮食和物资储备局河北局",2]]},"山东":{"pos":232,"head":269,"edu":[["本科或硕士研究生",129],["本科及以上",54],["硕士研究生及以上",52],["仅限硕士研究生",24],["仅限本科",10]],"cat":[["市（地）级及以下直属机构综合管理类",237],["中央机关及其省级直属机构综合管理类",32]],"poli":[["不限",243],["中共党员",26]],"exp":[["无限制",215],["二年",48],["三年",6]],"ratio":[["3:1",217],["5:1",10],["4:1",5]],"depts":[["国家金融监督管理总局山东监管局",161],["水利部黄河水利委员会",36],["山东省气象局",19],["水利部海河水利委员会",12],["国家金融监督管理总局青岛监管局",10],["中国证券监督管理委员会山东监管局",8],["山东省邮政管理局",5],["国家矿山安全监察局山东局",5],["中国证券监督管理委员会青岛监管局",4],["中国民用航空局华东地区管理局",4],["水利部淮河水利委员会",2],["国家粮食和物资储备局山东局",1],["国家能源局山东监管办公室",1],["山东省地震局",1]]},"西藏":{"pos":159,"head":262,"edu":[["本科及以上",150],["仅限本科",65],["硕士研究生及以上",47]],"cat":[["行政执法类",234],["中央机关及其省级直属机构综合管理类",18],["市（地）级及以下直属机构综合管理类",10]],"poli":[["中共党员或共青团员",180],["不限",77],["中共党员",5]],"exp":[["无限制",211],["一年",27],["二年",24]],"ratio":[["3:1",150],["5:1",6],["4:1",3]],"depts":[["西藏出入境边防检查总站",180],["国家税务总局西藏自治区税务局",60],["西藏自治区气象局",9],["国家金融监督管理总局西藏监管局",5],["中国证券监督管理委员会西藏监管局",5],["西藏自治区邮政管理局",3]]},"内蒙古":{"pos":209,"head":255,"edu":[["仅限本科",150],["本科及以上",68],["硕士研究生及以上",19],["大专或本科",8],["大专及以上",6],["仅限硕士研究生",3],["本科或硕士研究生",1]],"cat":[["市（地）级及以下直属机构综合管理类",177],["行政执法类",60],["中央机关及其省级直属机构综合管理类",18]],"poli":[["不限",170],["中共党员或共青团员",80],["中共党员",5]],"exp":[["无限制",206],["二年",49]],"ratio":[["3:1",199],["5:1",7],["4:1",3]],"depts":[["国家金融监督管理总局内蒙古监管局",136],["内蒙古出入境边防检查总站",80],["国家统计局内蒙古调查总队",17],["内蒙古自治区气象局",8],["中国证券监督管理委员会内蒙古监管局",7],["内蒙古自治区邮政管理局",3],["国家粮食和物资储备局内蒙古局",1],["国家林业和草原局驻内蒙古专员办",1],["水利部松辽水利委员会",1],["内蒙古自治区地震局",1]]},"青海":{"pos":184,"head":244,"edu":[["本科及以上",233],["硕士研究生及以上",11]],"cat":[["行政执法类",205],["中央机关及其省级直属机构综合管理类",22],["市（地）级及以下直属机构综合管理类",17]],"poli":[["不限",229],["中共党员",10],["中共党员或共青团员",5]],"exp":[["无限制",202],["二年",41],["五年以上",1]],"ratio":[["3:1",171],["4:1",8],["5:1",5]],"depts":[["国家税务总局青海省税务局",200],["国家金融监督管理总局青海监管局",25],["中国证券监督管理委员会青海监管局",5],["青海出入境边防检查总站",5],["青海省邮政管理局",4],["中国民用航空局西北地区管理局",2],["国家粮食和物资储备局青海局",1],["青海省气象局",1],["青海省地震局",1]]},"吉林":{"pos":150,"head":231,"edu":[["本科及以上",126],["仅限本科",52],["仅限硕士研究生",31],["硕士研究生及以上",14],["大专或本科",8]],"cat":[["行政执法类",160],["市（地）级及以下直属机构综合管理类",50],["中央机关及其省级直属机构综合管理类",21]],"poli":[["中共党员或共青团员",160],["不限",66],["中共党员",5]],"exp":[["无限制",194],["二年",34],["一年",3]],"ratio":[["3:1",141],["5:1",7],["4:1",2]],"depts":[["吉林出入境边防检查总站",150],["国家金融监督管理总局吉林监管局",45],["国家移民管理局长春遣返中心",10],["东北虎豹国家公园管理局",9],["国家矿山安全监察局吉林局",6],["中国证券监督管理委员会吉林监管局",5],["吉林省邮政管理局",2],["国家粮食和物资储备局吉林局",1],["中国民用航空局东北地区管理局",1],["水利部松辽水利委员会",1],["吉林省地震局",1]]},"河南":{"pos":217,"head":229,"edu":[["仅限本科",131],["本科及以上",43],["硕士研究生及以上",41],["仅限硕士研究生",10],["本科或硕士研究生",4]],"cat":[["市（地）级及以下直属机构综合管理类",202],["中央机关及其省级直属机构综合管理类",25],["行政执法类",2]],"poli":[["不限",188],["中共党员",28],["中共党员或共青团员",13]],"exp":[["无限制",186],["二年",42],["三年",1]],"ratio":[["3:1",205],["5:1",9],["4:1",3]],"depts":[["国家金融监督管理总局河南监管局",132],["水利部黄河水利委员会",45],["国家统计局河南调查总队",32],["河南省气象局",7],["中国证券监督管理委员会河南监管局",4],["国家粮食和物资储备局河南局",2],["国家能源局河南监管办公室",2],["河南出入境边防检查总站",2],["水利部海河水利委员会",2],["河南省地震局",1]]},"广西":{"pos":177,"head":198,"edu":[["仅限本科",63],["本科或硕士研究生",61],["硕士研究生及以上",32],["本科及以上",30],["仅限硕士研究生",12]],"cat":[["市（地）级及以下直属机构综合管理类",130],["行政执法类",49],["中央机关及其省级直属机构综合管理类",19]],"poli":[["不限",139],["中共党员或共青团员",49],["中共党员",10]],"exp":[["无限制",164],["二年",33],["五年以上",1]],"ratio":[["3:1",167],["4:1",5],["5:1",5]],"depts":[["国家金融监督管理总局广西监管局",125],["广西出入境边防检查总站",39],["国家移民管理局东兴遣返中心",12],["国家统计局广西调查总队",7],["广西壮族自治区气象局",5],["广西壮族自治区邮政管理局",4],["中国证券监督管理委员会广西监管局",3],["国家粮食和物资储备局广西局",1],["中国民用航空局中南地区管理局",1],["国家矿山安全监察局广西局",1]]},"宁夏":{"pos":102,"head":181,"edu":[["本科及以上",147],["硕士研究生及以上",28],["仅限本科",4],["仅限硕士研究生",2]],"cat":[["行政执法类",140],["中央机关及其省级直属机构综合管理类",23],["市（地）级及以下直属机构综合管理类",18]],"poli":[["不限",178],["中共党员",2],["中共党员或共青团员",1]],"exp":[["无限制",147],["二年",34]],"ratio":[["3:1",87],["5:1",10],["4:1",5]],"depts":[["国家税务总局宁夏回族自治区税务局",140],["国家金融监督管理总局宁夏监管局",18],["中国证券监督管理委员会宁夏监管局",7],["国家统计局宁夏调查总队",5],["国家林业和草原局三北局",3],["国家粮食和物资储备局宁夏局",2],["宁夏回族自治区邮政管理局",2],["宁夏回族自治区气象局",2],["宁夏出入境边防检查总站",1],["宁夏回族自治区地震局",1]]},"江苏":{"pos":153,"head":173,"edu":[["本科或硕士研究生",116],["硕士研究生及以上",25],["仅限硕士研究生",13],["本科及以上",13],["仅限本科",6]],"cat":[["市（地）级及以下直属机构综合管理类",139],["中央机关及其省级直属机构综合管理类",31],["行政执法类",3]],"poli":[["不限",157],["中共党员",13],["中共党员或共青团员",3]],"exp":[["无限制",139],["二年",29],["三年",5]],"ratio":[["3:1",135],["5:1",11],["4:1",7]],"depts":[["国家金融监督管理总局江苏监管局",117],["中国证券监督管理委员会江苏监管局",16],["江苏省气象局",13],["水利部淮河水利委员会",9],["国家统计局江苏调查总队",8],["江苏省邮政管理局",4],["江苏出入境边防检查总站",3],["国家粮食和物资储备局江苏局",1],["国家能源局江苏监管办公室",1],["江苏省地震局",1]]},"山西":{"pos":145,"head":167,"edu":[["仅限本科",107],["本科及以上",39],["硕士研究生及以上",14],["仅限硕士研究生",4],["本科或硕士研究生",3]],"cat":[["市（地）级及以下直属机构综合管理类",125],["中央机关及其省级直属机构综合管理类",40],["行政执法类",2]],"poli":[["不限",154],["中共党员",11],["中共党员或共青团员",2]],"exp":[["无限制",122],["二年",44],["三年",1]],"ratio":[["3:1",132],["5:1",8],["4:1",5]],"depts":[["国家金融监督管理总局山西监管局",107],["国家矿山安全监察局山西局",20],["国家统计局山西调查总队",18],["中国证券监督管理委员会山西监管局",6],["山西省气象局",5],["山西省邮政管理局",4],["国家粮食和物资储备局山西局",3],["山西出入境边防检查总站",2],["国家能源局山西监管办公室",1],["水利部黄河水利委员会",1]]},"辽宁":{"pos":112,"head":167,"edu":[["本科及以上",85],["仅限本科",40],["硕士研究生及以上",34],["仅限硕士研究生",8]],"cat":[["市（地）级及以下直属机构综合管理类",97],["中央机关及其省级直属机构综合管理类",55],["行政执法类",15]],"poli":[["不限",137],["中共党员",15],["中共党员或共青团员",15]],"exp":[["无限制",114],["二年",41],["三年",10],["五年以上",2]],"ratio":[["3:1",83],["5:1",22],["4:1",7]],"depts":[["国家金融监督管理总局辽宁监管局",82],["国家统计局辽宁调查总队",18],["辽宁出入境边防检查总站",10],["国家矿山安全监察局辽宁局",9],["辽宁省气象局",9],["中国证券监督管理委员会辽宁监管局",8],["中国民用航空局东北地区管理局",6],["辽宁省邮政管理局",6],["国家金融监督管理总局大连监管局",5],["中国证券监督管理委员会大连监管局",5],["国家移民管理局长春遣返中心",5],["国家粮食和物资储备局辽宁局",3],["生态环境部东北核与辐射安全监督站",1]]},"黑龙江":{"pos":142,"head":161,"edu":[["仅限本科",110],["本科及以上",32],["硕士研究生及以上",12],["仅限硕士研究生",7]],"cat":[["市（地）级及以下直属机构综合管理类",107],["行政执法类",28],["中央机关及其省级直属机构综合管理类",26]],"poli":[["不限",115],["中共党员或共青团员",28],["中共党员",18]],"exp":[["无限制",125],["二年",36]],"ratio":[["3:1",126],["5:1",11],["4:1",5]],"depts":[["国家金融监督管理总局黑龙江监管局",97],["黑龙江出入境边防检查总站",28],["国家统计局黑龙江调查总队",14],["黑龙江省邮政管理局",6],["中国证券监督管理委员会黑龙江监管局",5],["国家矿山安全监察局黑龙江局",3],["国家粮食和物资储备局黑龙江局",2],["国家林业和草原局驻大兴安岭专员办",2],["国家林业和草原局驻黑龙江省专员办",1],["东北虎豹国家公园管理局",1],["水利部松辽水利委员会",1],["黑龙江省地震局",1]]},"湖北":{"pos":119,"head":135,"edu":[["仅限本科",49],["本科及以上",43],["硕士研究生及以上",35],["仅限硕士研究生",8]],"cat":[["市（地）级及以下直属机构综合管理类",88],["中央机关及其省级直属机构综合管理类",37],["行政执法类",10]],"poli":[["不限",94],["中共党员",31],["中共党员或共青团员",10]],"exp":[["无限制",106],["二年",22],["三年",6],["五年以上",1]],"ratio":[["3:1",93],["5:1",21],["4:1",5]],"depts":[["国家金融监督管理总局湖北监管局",57],["国家统计局湖北调查总队",25],["水利部长江水利委员会",12],["中国证券监督管理委员会湖北监管局",10],["湖北出入境边防检查总站",10],["湖北省气象局",10],["湖北省邮政管理局",4],["国家能源局华中监管局",2],["武汉铁路监督管理局",2],["国家矿山安全监察局湖北局",2],["中国民用航空局中南地区管理局",1]]},"浙江":{"pos":85,"head":123,"edu":[["本科及以上",47],["硕士研究生及以上",31],["仅限硕士研究生",26],["本科或硕士研究生",14],["仅限本科",5]],"cat":[["市（地）级及以下直属机构综合管理类",60],["中央机关及其省级直属机构综合管理类",56],["行政执法类",7]],"poli":[["不限",90],["中共党员",26],["中共党员或共青团员",7]],"exp":[["无限制",73],["二年",48],["三年",2]],"ratio":[["3:1",65],["5:1",12],["4:1",8]],"depts":[["国家金融监督管理总局浙江监管局",57],["中国证券监督管理委员会浙江监管局",20],["国家统计局浙江调查总队",13],["国家金融监督管理总局宁波监管局",11],["中国证券监督管理委员会宁波监管局",8],["浙江出入境边防检查总站",7],["浙江省邮政管理局",3],["国家粮食和物资储备局浙江局",2],["国家能源局浙江监管办公室",2]]},"江西":{"pos":105,"head":122,"edu":[["本科及以上",88],["硕士研究生及以上",19],["仅限本科",9],["本科或硕士研究生",4],["仅限硕士研究生",2]],"cat":[["市（地）级及以下直属机构综合管理类",97],["中央机关及其省级直属机构综合管理类",25]],"poli":[["不限",104],["中共党员",18]],"exp":[["无限制",93],["二年",29]],"ratio":[["3:1",93],["5:1",7],["4:1",5]],"depts":[["国家金融监督管理总局江西监管局",92],["国家统计局江西调查总队",13],["中国证券监督管理委员会江西监管局",10],["国家矿山安全监察局江西局",3],["江西省气象局",2],["江西省地震局",2]]},"福建":{"pos":108,"head":118,"edu":[["本科及以上",45],["仅限本科",37],["硕士研究生及以上",21],["仅限硕士研究生",11],["本科或硕士研究生",4]],"cat":[["市（地）级及以下直属机构综合管理类",78],["中央机关及其省级直属机构综合管理类",31],["行政执法类",9]],"poli":[["不限",89],["中共党员",20],["中共党员或共青团员",9]],"exp":[["无限制",89],["二年",29]],"ratio":[["3:1",87],["5:1",14],["4:1",7]],"depts":[["国家金融监督管理总局福建监管局",58],["国家统计局福建调查总队",23],["厦门出入境边防检查总站",9],["中国证券监督管理委员会厦门监管局",8],["福建省气象局",6],["中国证券监督管理委员会福建监管局",5],["国家金融监督管理总局厦门监管局",4],["国家能源局福建监管办公室",1],["国家林业和草原局驻福州专员办",1],["中国民用航空局华东地区管理局",1],["国家矿山安全监察局福建局",1],["福建省地震局",1]]},"湖南":{"pos":90,"head":118,"edu":[["本科及以上",46],["仅限本科",44],["硕士研究生及以上",22],["仅限硕士研究生",5],["本科或硕士研究生",1]],"cat":[["市（地）级及以下直属机构综合管理类",82],["中央机关及其省级直属机构综合管理类",36]],"poli":[["不限",115],["中共党员",3]],"exp":[["无限制",84],["二年",30],["三年",4]],"ratio":[["3:1",76],["5:1",11],["4:1",3]],"depts":[["国家金融监督管理总局湖南监管局",58],["国家统计局湖南调查总队",34],["中国证券监督管理委员会湖南监管局",15],["国家矿山安全监察局湖南局",4],["国家能源局湖南监管办公室",2],["湖南省气象局",2],["湖南省地震局",2],["国家粮食和物资储备局湖南局",1]]},"安徽":{"pos":96,"head":111,"edu":[["仅限本科",65],["本科及以上",20],["硕士研究生及以上",16],["仅限硕士研究生",7],["本科或硕士研究生",3]],"cat":[["市（地）级及以下直属机构综合管理类",93],["中央机关及其省级直属机构综合管理类",15],["行政执法类",3]],"poli":[["不限",91],["中共党员",17],["中共党员或共青团员",3]],"exp":[["无限制",91],["二年",20]],"ratio":[["3:1",90],["5:1",6]],"depts":[["国家金融监督管理总局安徽监管局",64],["国家统计局安徽调查总队",13],["水利部淮河水利委员会",9],["中国证券监督管理委员会安徽监管局",8],["安徽省气象局",8],["安徽出入境边防检查总站",3],["国家矿山安全监察局安徽局",3],["安徽省邮政管理局",2],["国家林业和草原局驻合肥专员办",1]]},"上海":{"pos":40,"head":72,"edu":[["硕士研究生及以上",40],["本科及以上",21],["本科或硕士研究生",6],["仅限硕士研究生",5]],"cat":[["中央机关及其省级直属机构综合管理类",50],["市（地）级及以下直属机构综合管理类",13],["行政执法类",9]],"poli":[["不限",40],["中共党员",16],["中共党员或共青团员",16]],"exp":[["二年",39],["无限制",27],["五年以上",4],["三年",2]],"ratio":[["5:1",20],["3:1",19],["4:1",1]],"depts":[["中国证券监督管理委员会上海监管局",28],["上海出入境边防检查总站",9],["水利部太湖流域管理局",7],["中国证券监督管理委员会上海证券监管专员办事处",6],["国家金融监督管理总局上海监管局",3],["国家粮食和物资储备局上海局",3],["上海铁路监督管理局",3],["中国民用航空局华东地区管理局",3],["国家统计局上海调查总队",3],["生态环境部华东核与辐射安全监督站",3],["上海市邮政管理局",2],["国家能源局华东监管局",1],["上海市气象局",1]]},"天津":{"pos":40,"head":52,"edu":[["硕士研究生及以上",17],["本科及以上",12],["本科或硕士研究生",8],["仅限本科",8],["仅限硕士研究生",7]],"cat":[["市（地）级及以下直属机构综合管理类",22],["中央机关及其省级直属机构综合管理类",18],["行政执法类",12]],"poli":[["中共党员",27],["不限",13],["中共党员或共青团员",12]],"exp":[["无限制",39],["二年",12],["五年以上",1]],"ratio":[["3:1",31],["5:1",5],["4:1",4]],"depts":[["天津出入境边防检查总站",12],["水利部海河水利委员会",11],["国家统计局天津调查总队",10],["中国证券监督管理委员会天津监管局",8],["国家金融监督管理总局天津监管局",4],["天津市气象局",3],["天津市地震局",2],["中国民用航空局华北地区管理局",1],["天津市邮政管理局",1]]},"海南":{"pos":38,"head":43,"edu":[["本科及以上",19],["仅限本科",11],["硕士研究生及以上",7],["仅限硕士研究生",6]],"cat":[["市（地）级及以下直属机构综合管理类",18],["行政执法类",16],["中央机关及其省级直属机构综合管理类",9]],"poli":[["中共党员或共青团员",19],["不限",18],["中共党员",6]],"exp":[["无限制",29],["二年",9],["一年",2],["五年以上",2],["三年",1]],"ratio":[["3:1",32],["5:1",4],["4:1",2]],"depts":[["海口出入境边防检查总站",19],["国家金融监督管理总局海南监管局",10],["中国证券监督管理委员会海南监管局",5],["国家统计局海南调查总队",4],["中国民用航空局中南地区管理局",2],["海南省邮政管理局",2],["海南省地震局",1]]}}};
+
+const GK_EDU_ORDER = ["本科及以上","仅限本科","硕士研究生及以上","本科或硕士研究生","仅限硕士研究生","仅限博士研究生","大专及以上","仅限大专","大专或本科"];
+const GK_EDU_COLOR = {
+  "本科及以上":"#1B2A4A",
+  "仅限本科":"#3E6B63",
+  "硕士研究生及以上":"#A23B3B",
+  "本科或硕士研究生":"#B98F1F",
+  "仅限硕士研究生":"#7C2C2C",
+  "仅限博士研究生":"#101B33",
+  "大专及以上":"#8B8577",
+  "仅限大专":"#6E7480",
+  "大专或本科":"#A98F5F"
+};
+const GK_CAT_COLOR = {
+  "行政执法类":"#1B2A4A",
+  "市（地）级及以下直属机构综合管理类":"#A23B3B",
+  "中央机关及其省级直属机构综合管理类":"#B98F1F"
+};
+const GK_POLI_COLOR = {
+  "不限":"#3E6B63",
+  "中共党员或共青团员":"#B98F1F",
+  "中共党员":"#A23B3B"
+};
+
+const GK_DONUT_R = 90;
+const GK_DONUT_C = 2 * Math.PI * GK_DONUT_R;
+let gkDonutBuilt = false;
+let gkCurrentRec = null;
+
+function buildGKDonut(edu){
+  const map = {}; edu.forEach(([n,v]) => { map[n] = v; });
+  const total = edu.reduce((s,[,v]) => s+v, 0) || 1;
+  const svg = document.getElementById('gkDonutSvg');
+
+  if(!gkDonutBuilt){
+    let html = `<circle cx="105" cy="105" r="${GK_DONUT_R}" fill="none" stroke="rgba(27,42,74,0.06)" stroke-width="30"/>`;
+    html += `<g transform="rotate(-90 105 105)">`;
+    GK_EDU_ORDER.forEach(n => {
+      html += `<circle class="donut-arc" data-nature="${n}" cx="105" cy="105" r="${GK_DONUT_R}" fill="none" stroke="${GK_EDU_COLOR[n]}" stroke-width="30" stroke-dasharray="0 ${GK_DONUT_C.toFixed(2)}" stroke-dashoffset="0" stroke-linecap="butt"/>`;
+    });
+    html += `</g>`;
+    svg.innerHTML = html;
+    gkDonutBuilt = true;
+    svg.querySelectorAll('.donut-arc').forEach(arc => {
+      arc.addEventListener('mouseenter', () => gkHighlight(arc.dataset.nature, arc));
+      arc.addEventListener('mouseleave', gkUnhighlight);
+    });
+  }
+
+  let acc = 0;
+  GK_EDU_ORDER.forEach(n => {
+    const pct = (map[n] || 0) / total * 100;
+    const arc = svg.querySelector(`.donut-arc[data-nature="${n}"]`);
+    const len = GK_DONUT_C * pct / 100;
+    arc.setAttribute('stroke-dasharray', `${len.toFixed(2)} ${(GK_DONUT_C - len).toFixed(2)}`);
+    arc.setAttribute('stroke-dashoffset', (-(acc / 100 * GK_DONUT_C)).toFixed(2));
+    arc.dataset.value = pct.toFixed(1);
+    acc += pct;
+  });
+}
+
+function gkHighlight(n, arcEl){
+  document.querySelectorAll('#gkDonutSvg .donut-arc').forEach(el => el.classList.toggle('hover', el === arcEl || el.dataset.nature === n));
+  document.querySelectorAll('#gkLegendTable tr').forEach(tr => tr.classList.toggle('hover', tr.dataset.nature === n));
+  if(arcEl){
+    const pct = Number(arcEl.dataset.value);
+    document.getElementById('gkDonutCenter').classList.add('pulse');
+    document.getElementById('gkDonutPct').textContent = pct.toFixed(1) + '%';
+    document.getElementById('gkDonutLbl').textContent = n;
+    const tip = document.getElementById('gkDonutTooltip');
+    tip.innerHTML = `${n} · <b>${pct.toFixed(1)}%</b>`;
+    tip.style.left = '105px';
+    tip.style.top = '30px';
+    tip.classList.add('show');
+  }
+}
+
+function gkUnhighlight(){
+  document.querySelectorAll('#gkDonutSvg .donut-arc').forEach(el => el.classList.remove('hover'));
+  document.querySelectorAll('#gkLegendTable tr').forEach(tr => tr.classList.remove('hover'));
+  document.getElementById('gkDonutCenter').classList.remove('pulse');
+  document.getElementById('gkDonutTooltip').classList.remove('show');
+  if(gkCurrentRec){
+    const total = gkCurrentRec.edu.reduce((s,[,v]) => s+v, 0) || 1;
+    const top = gkCurrentRec.edu.slice().sort((a,b)=>b[1]-a[1])[0];
+    if(top){
+      document.getElementById('gkDonutPct').textContent = (top[1]/total*100).toFixed(1) + '%';
+      document.getElementById('gkDonutLbl').textContent = top[0];
+    }
+  }
+}
+
+function renderStack(stackId, legendId, data, colorMap){
+  const total = data.reduce((s,[,v]) => s+v, 0) || 1;
+  const stack = document.getElementById(stackId); stack.innerHTML = '';
+  const legend = document.getElementById(legendId); legend.innerHTML = '';
+  data.forEach(([n,v]) => {
+    const pct = v / total * 100;
+    const seg = document.createElement('div');
+    seg.className = 'seg';
+    seg.style.background = colorMap[n] || '#999';
+    seg.dataset.w = pct.toFixed(2);
+    seg.title = `${n} · ${pct.toFixed(1)}%`;
+    stack.appendChild(seg);
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<span class="sw" style="background:${colorMap[n]||'#999'}"></span><span class="nm">${n}</span><span class="val">${pct.toFixed(1)}%</span>`;
+    legend.appendChild(row);
+  });
+}
+
+function playGKRecordEnter(){
+  const record = document.querySelector('#page-gk .record');
+  record.classList.remove('anim-in');
+  void record.offsetWidth;
+  record.classList.add('anim-in');
+}
+
+function renderGK(key){
+  const all = key === '__ALL__';
+  const name = all ? '全国' : key;
+  const rec = all ? GK_DATA.national : GK_DATA.provinces[key];
+  gkCurrentRec = rec;
+
+  document.querySelectorAll('#gkIndexList .index-item').forEach(el => el.classList.toggle('active', el.dataset.key === key));
+  playGKRecordEnter();
+
+  document.getElementById('gkTitle').textContent = name;
+  document.getElementById('gkTag').textContent = all ? '全国汇总 · 国考职位表' : '省级职位档案';
+  const sealEl = document.getElementById('gkSealName');
+  sealEl.textContent = name;
+  const len = name.length;
+  sealEl.style.fontSize = (len <= 2 ? 18 : len <= 3 ? 15 : len <= 4 ? 13 : 11) + 'px';
+
+  const ratioTop = rec.ratio[0] ? rec.ratio[0][0] : '—';
+  document.getElementById('gkStats').innerHTML =
+    `<span>职位 <b>${rec.pos.toLocaleString()}</b> 个</span>` +
+    `<span>计划招录 <b class="seal-c">${rec.head.toLocaleString()}</b> 人</span>` +
+    `<span>主流面试比例 <b>${ratioTop}</b></span>`;
+
+  buildGKDonut(rec.edu);
+  const eduTotal = rec.edu.reduce((s,[,v]) => s+v, 0) || 1;
+  const eduSorted = rec.edu.slice().sort((a,b)=>b[1]-a[1]);
+  const topEdu = eduSorted[0];
+  document.getElementById('gkDonutPct').textContent = topEdu ? (topEdu[1]/eduTotal*100).toFixed(1) + '%' : '—';
+  document.getElementById('gkDonutLbl').textContent = topEdu ? topEdu[0] : '';
+
+  const lt = document.getElementById('gkLegendTable'); lt.innerHTML = '';
+  eduSorted.forEach(([n,v]) => {
+    const tr = document.createElement('tr');
+    tr.dataset.nature = n;
+    tr.innerHTML = `<td><span class="sw" style="background:${GK_EDU_COLOR[n]||'#999'}"></span><span class="nm">${n}</span></td><td class="val">${(v/eduTotal*100).toFixed(1)}%</td>`;
+    tr.addEventListener('mouseenter', () => gkHighlight(n, document.querySelector(`#gkDonutSvg .donut-arc[data-nature="${n}"]`)));
+    tr.addEventListener('mouseleave', gkUnhighlight);
+    lt.appendChild(tr);
+  });
+
+  const rankData = all ? GK_DATA.national.provRank : rec.depts;
+  document.getElementById('gkRankLabel').textContent = all ? '各省份招录分布' : '招录系统排行';
+  document.getElementById('gkRankNote').textContent = `共 ${rankData.length} 项 · 按招录人数`;
+  const list = document.getElementById('gkRankList'); list.innerHTML = '';
+  const max = rankData.length ? rankData[0][1] : 1;
+  rankData.forEach(([nm, cnt], i) => {
+    const li = document.createElement('li');
+    li.className = 'org-row';
+    const pct = (cnt / max * 100).toFixed(1);
+    li.innerHTML =
+      `<span class="rank ${i<3?'top':''}">${String(i+1).padStart(2,'0')}</span>` +
+      `<span class="name" title="${nm}">${nm}</span>` +
+      `<span class="bartrack"><span class="barfill" data-pct="${pct}"></span></span>` +
+      `<span class="count" data-target="${cnt}">0</span>`;
+    list.appendChild(li);
+  });
+
+  renderStack('gkCatStack', 'gkCatLegend', rec.cat, GK_CAT_COLOR);
+  renderStack('gkPoliStack', 'gkPoliLegend', rec.poli, GK_POLI_COLOR);
+
+  requestAnimationFrame(() => {
+    list.querySelectorAll('.barfill').forEach((el, i) => setTimeout(() => { el.style.width = el.dataset.pct + '%'; }, i * 10));
+    list.querySelectorAll('.count').forEach((el, i) => {
+      const target = Number(el.dataset.target);
+      setTimeout(() => animateNumber(el, 0, target, 650), i * 10);
+    });
+    document.querySelectorAll('#gkCatStack .seg, #gkPoliStack .seg').forEach(el => setTimeout(() => { el.style.width = el.dataset.w + '%'; }, 60));
+  });
+}
+
+const gkIndexList = document.getElementById('gkIndexList');
+[{key:'__ALL__', name:'全国'}].concat(GK_DATA.provOrder.map(p => ({key:p, name:p}))).forEach((e, i) => {
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.className = 'index-item';
+  btn.dataset.key = e.key;
+  btn.innerHTML = `<span class="idx-code">${e.key==='__ALL__' ? '★' : String(i).padStart(2,'0')}</span><span>${e.name}</span>`;
+  btn.addEventListener('click', () => renderGK(e.key));
+  li.appendChild(btn);
+  gkIndexList.appendChild(li);
+});
+
+renderGK('__ALL__');
+
 /* ================= Tab switching ================= */
 const tabIndustry = document.getElementById('tabIndustry');
 const tabSalary = document.getElementById('tabSalary');
+const tabGK = document.getElementById('tabGK');
 const pageIndustry = document.getElementById('page-industry');
 const pageSalary = document.getElementById('page-salary');
+const pageGK = document.getElementById('page-gk');
+
+const PAGES = {
+  industry: {tab: tabIndustry, el: pageIndustry},
+  salary:   {tab: tabSalary,   el: pageSalary},
+  gk:       {tab: tabGK,       el: pageGK}
+};
 
 function switchPage(page){
-  const toIndustry = page === 'industry';
-  const showEl = toIndustry ? pageIndustry : pageSalary;
-  const hideEl = toIndustry ? pageSalary : pageIndustry;
-
-  if(!hideEl.classList.contains('hidden')){
-    hideEl.classList.add('fade-out');
-    setTimeout(() => { hideEl.classList.add('hidden'); }, 320);
-  }
-
-  showEl.classList.remove('hidden');
-  showEl.classList.add('fade-out');
-  void showEl.offsetWidth; // force reflow so the transition below actually runs
-  requestAnimationFrame(() => {
-    showEl.classList.remove('fade-out');
-    if(!toIndustry) requestAnimationFrame(animateCurveDraw); // salary page just became visible: (re)play the curve draw-in
+  Object.entries(PAGES).forEach(([key, {tab, el}]) => {
+    const active = key === page;
+    tab.classList.toggle('active', active);
+    if(active){
+      el.classList.remove('hidden');
+      el.classList.add('fade-out');
+      void el.offsetWidth; // force reflow so the transition below actually runs
+      requestAnimationFrame(() => {
+        el.classList.remove('fade-out');
+        if(key === 'salary') requestAnimationFrame(animateCurveDraw); // salary page just became visible: (re)play the curve draw-in
+      });
+    } else if(!el.classList.contains('hidden')){
+      el.classList.add('fade-out');
+      setTimeout(() => { el.classList.add('hidden'); }, 320);
+    }
   });
-
-  tabIndustry.classList.toggle('active', toIndustry);
-  tabSalary.classList.toggle('active', !toIndustry);
 }
 tabIndustry.addEventListener('click', () => switchPage('industry'));
 tabSalary.addEventListener('click', () => switchPage('salary'));
+tabGK.addEventListener('click', () => switchPage('gk'));
 </script>
 </body>
 </html>
