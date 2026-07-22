@@ -1110,10 +1110,14 @@
           <div class="seal-text">省考</div>
         </div>
       </div>
-      <div class="prov-empty">
-        <div class="prov-empty-badge">省考招录分布</div>
-        <p>本目录用于呈现各省“省考”（省级公务员考试）的招录分布情况，与“目录三 · 国考招录分布”形成国考 / 省考的对照。</p>
-        <p class="muted">数据待补充——提供省考招录数据文件后，即可在此以与国考招录分布一致的形式展示各省招录规模与岗位分布。</p>
+      <div class="gov-stats" id="provStats" style="grid-template-columns:repeat(4,1fr);"></div>
+
+      <div class="panel-label">各省招考规模 <span class="n">按招考人数降序 · 柱长为相对最高省份之比例</span></div>
+      <ul class="gov-list" id="provList"></ul>
+
+      <div class="footnote">
+        注：本目录统计各省“省考”（省级公务员考试）的招考人数与招考职位数；“全国”为各地区合计，单列于上方统计栏。下方排行按招考人数降序排列，柱长为相对招考人数最高省份（广东）之比例；右侧主数字为该省招考人数，其后为招考职位数。<br>
+        数据来源：<a href="https://www.sohu.com/a/602207127_120928700" target="_blank" rel="noopener">搜狐网（www.sohu.com/a/602207127_120928700）</a>
       </div>
     </div>
   </div>
@@ -2226,6 +2230,30 @@ function renderLaw(name){
 
 renderLaw(lawDirs[0]);
 
+/* ================= 省考招录分布 page (目录四) ================= */
+const PROV_DATA = [{"r":"广东","p":2778,"j":1106},{"r":"北京","p":2054,"j":978},{"r":"山东","p":1999,"j":1041},{"r":"辽宁","p":1836,"j":725},{"r":"浙江","p":1746,"j":798},{"r":"江苏","p":1688,"j":826},{"r":"湖北","p":1627,"j":765},{"r":"河南","p":1591,"j":798},{"r":"河北","p":1528,"j":645},{"r":"四川","p":1494,"j":1002},{"r":"陕西","p":1324,"j":481},{"r":"湖南","p":1291,"j":594},{"r":"福建","p":1283,"j":663},{"r":"新疆","p":1246,"j":572},{"r":"广西","p":1215,"j":635},{"r":"黑龙江","p":1208,"j":469},{"r":"云南","p":1188,"j":768},{"r":"吉林","p":1175,"j":419},{"r":"安徽","p":1140,"j":505},{"r":"内蒙古","p":1133,"j":598},{"r":"山西","p":1025,"j":489},{"r":"上海","p":909,"j":348},{"r":"甘肃","p":849,"j":350},{"r":"江西","p":791,"j":418},{"r":"天津","p":672,"j":249},{"r":"贵州","p":652,"j":327},{"r":"重庆","p":451,"j":303},{"r":"青海","p":368,"j":256},{"r":"宁夏","p":318,"j":152},{"r":"海南","p":292,"j":226},{"r":"西藏","p":229,"j":149}];
+const PROV_TOTAL = {"p":37100,"j":17655};
+function renderProv(){
+  const stats=document.getElementById('provStats');
+  const ratio=PROV_TOTAL.p/PROV_TOTAL.j;
+  stats.innerHTML=
+    '<div class="gov-stat"><div class="k">全国招考人数</div><div class="v">'+PROV_TOTAL.p.toLocaleString()+'</div></div>'+
+    '<div class="gov-stat"><div class="k">全国招考职位数</div><div class="v">'+PROV_TOTAL.j.toLocaleString()+'</div></div>'+
+    '<div class="gov-stat"><div class="k">覆盖省份</div><div class="v">'+PROV_DATA.length+'</div></div>'+
+    '<div class="gov-stat ratio"><div class="k">岗均招录 (人/职位)</div><div class="v">'+ratio.toFixed(2)+'</div></div>';
+  const max=Math.max.apply(null, PROV_DATA.map(d=>d.p));
+  const list=document.getElementById('provList');
+  list.innerHTML=PROV_DATA.map((d,i)=>
+    '<li class="gov-row">'+
+      '<span class="rank '+(i<3?'top':'')+'">'+String(i+1).padStart(2,'0')+'</span>'+
+      '<span class="name" title="'+d.r+'">'+d.r+'</span>'+
+      '<span class="bartrack"><span class="barfill" data-pct="'+(d.p/max*100).toFixed(1)+'" style="width:0%"></span></span>'+
+      '<span class="count" data-target="'+d.p+'">0<span class="sub">'+d.j.toLocaleString()+' 职</span></span>'+
+    '</li>').join('');
+  animateGovCensusList(list);
+}
+renderProv();
+
 /* ================= Tab switching ================= */
 const tabIndustry = document.getElementById('tabIndustry');
 const tabSalary = document.getElementById('tabSalary');
@@ -2258,6 +2286,7 @@ function switchPage(page){
   requestAnimationFrame(() => {
     showEl.classList.remove('fade-out');
     if(page === 'salary') requestAnimationFrame(animateCurveDraw); // salary page just became visible: (re)play the curve draw-in
+    if(page === 'prov') animateGovCensusList(document.getElementById('provList'));
   });
 
   Object.keys(TABS).forEach(k => TABS[k].classList.toggle('active', k === page));
