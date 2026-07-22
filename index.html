@@ -1502,22 +1502,28 @@ function setActiveSalary(name){
 }
 
 function buildCurve(stages){
-  const W = 210, H = 100, padL = 10, padR = 10, padT = 14, padB = 20;
+  const W = 210, H = 100, padL = 26, padR = 10, padT = 12, padB = 20;
   const vals = stages.map(s => s.avg);
-  const max = Math.max(...vals), min = Math.min(...vals);
-  const span = Math.max(max - min, 1);
+  const max = Math.max(...vals);
+  // Y 轴锚定在 ¥0：每个点的高度真实反映其薪资绝对值，起点不再贴合基线看似为 0
+  const domainMax = max * 1.06;
+  const plotH = H - padT - padB;
+  const baseY = H - padB;                 // 基线 == ¥0
   const stepX = (W - padL - padR) / Math.max(stages.length - 1, 1);
+  const yOf = v => padT + (1 - v / domainMax) * plotH;
 
-  const pts = stages.map((s, i) => {
-    const x = padL + stepX * i;
-    const y = padT + (1 - (s.avg - min) / span) * (H - padT - padB);
-    return {x, y, s};
-  });
+  const pts = stages.map((s, i) => ({x: padL + stepX * i, y: yOf(s.avg), s}));
 
   const line = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
-  const area = `${padL},${H-padB} ${line} ${pts[pts.length-1].x.toFixed(1)},${H-padB}`;
+  const area = `${pts[0].x.toFixed(1)},${baseY} ${line} ${pts[pts.length-1].x.toFixed(1)},${baseY}`;
 
-  let svg = `<polygon points="${area}" fill="rgba(162,59,59,0.12)"/>`;
+  const fmt = v => '¥' + (v/10000).toFixed(1) + '万';
+  // 零基线 + 顶部刻度，明确标示纵轴自 ¥0 起算
+  let svg = `<line x1="${padL}" y1="${baseY}" x2="${W-padR}" y2="${baseY}" stroke="rgba(27,42,74,0.30)" stroke-width="0.7"/>`;
+  svg += `<line x1="${padL}" y1="${padT}" x2="${W-padR}" y2="${padT}" stroke="rgba(27,42,74,0.10)" stroke-width="0.7" stroke-dasharray="2 2"/>`;
+  svg += `<text x="${padL-3}" y="${baseY+2.5}" font-size="7" text-anchor="end" fill="#5B5A50" font-family="JetBrains Mono, monospace">¥0</text>`;
+  svg += `<text x="${padL-3}" y="${padT+3}" font-size="7" text-anchor="end" fill="#5B5A50" font-family="JetBrains Mono, monospace">${fmt(max)}</text>`;
+  svg += `<polygon points="${area}" fill="rgba(162,59,59,0.12)"/>`;
   svg += `<polyline id="curveLine" points="${line}" fill="none" stroke="#A23B3B" stroke-width="1.6"/>`;
   pts.forEach((p, i) => {
     svg += `<circle class="curve-dot" data-i="${i}" style="animation-delay:${0.35 + i*0.08}s" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="2.6" fill="#101B33"/>`;
