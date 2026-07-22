@@ -896,6 +896,35 @@
   .prov-empty-badge{display:inline-block; font-family:"Noto Serif SC",serif; font-weight:900; font-size:22px; color:var(--indigo-deep); letter-spacing:0.1em; padding:14px 30px; border:2px dashed var(--line); border-radius:4px; margin-bottom:22px;}
   .prov-empty p{font-size:14px; color:var(--ink-soft); line-height:1.9; margin:8px auto; max-width:640px;}
   .prov-empty p.muted{font-size:12.5px; color:var(--slate);}
+  /* ---------- 省考招录分布 dual-bar (目录四) ---------- */
+  .prov-legend{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:2px 0 16px;font-size:12px;color:var(--ink-soft);}
+  .prov-legend .sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+  .prov-legend .sw.people{background:linear-gradient(90deg,var(--indigo),var(--indigo-deep));}
+  .prov-legend .sw.jobs{background:linear-gradient(90deg,var(--gold),#8a6a12);}
+  .prov-legend .hint{color:var(--slate);font-size:11px;}
+  .prov-list{list-style:none;margin:0;padding:0;}
+  .prov-row{display:grid;grid-template-columns:30px 70px 1fr 58px;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);transition:background .15s ease;}
+  .prov-row:hover{background:rgba(27,42,74,0.045);}
+  .prov-row .rank{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);}
+  .prov-row .rank.top{color:var(--seal);font-weight:700;}
+  .prov-row .pname{font-size:13.5px;color:var(--ink);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pbars{display:flex;flex-direction:column;gap:6px;}
+  .pbar{display:grid;grid-template-columns:56px 1fr 66px;align-items:center;gap:9px;}
+  .pbar .tag2{font-size:10.5px;color:var(--ink-soft);white-space:nowrap;}
+  .pbar .track{position:relative;height:12px;background:rgba(27,42,74,0.06);border-radius:2px;overflow:hidden;}
+  .pbar .fill{position:absolute;left:0;top:0;bottom:0;width:0%;transition:width .8s cubic-bezier(.25,.8,.3,1);}
+  .pbar .fill.people{background:linear-gradient(90deg,var(--indigo),var(--indigo-deep));}
+  .pbar .fill.jobs{background:linear-gradient(90deg,var(--gold),#8a6a12);}
+  .pbar .val{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--ink);text-align:right;}
+  .pbar .val i{font-style:normal;color:var(--ink-soft);font-size:9.5px;margin-left:2px;}
+  .prov-row .ratio-badge{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--seal);text-align:right;font-weight:700;}
+  .prov-analysis{margin-top:26px;padding:18px 20px;border:1px solid var(--line);background:rgba(16,27,51,0.03);}
+  .prov-analysis h4{margin:0 0 10px;font-family:"Noto Serif SC",serif;font-size:15px;color:var(--indigo-deep);font-weight:700;letter-spacing:0.04em;}
+  .prov-analysis ul{margin:0;padding-left:18px;}
+  .prov-analysis li{font-size:13px;color:var(--ink-soft);line-height:1.95;}
+  .prov-analysis li b{color:var(--indigo-deep);font-weight:700;}
+  .prov-analysis li .hl{color:var(--seal);font-weight:700;}
+  @media (max-width:620px){ .prov-row{grid-template-columns:24px 52px 1fr 46px;gap:7px;} .pbar{grid-template-columns:50px 1fr 58px;gap:6px;} }
 </style>
 </head>
 <body>
@@ -1112,11 +1141,17 @@
       </div>
       <div class="gov-stats" id="provStats" style="grid-template-columns:repeat(4,1fr);"></div>
 
-      <div class="panel-label">各省招考规模 <span class="n">按招考人数降序 · 柱长为相对最高省份之比例</span></div>
-      <ul class="gov-list" id="provList"></ul>
+      <div class="panel-label">各省招考规模对比 <span class="n">招考人数 vs 招考职位数 · 按招考人数降序</span></div>
+      <div class="prov-legend">
+        <span><i class="sw people"></i>招考人数（人）</span>
+        <span><i class="sw jobs"></i>招考职位数（个）</span>
+        <span class="hint">两色柱同比例（相对招考人数最高的广东）· 右侧数字为岗均招录 = 招考人数 ÷ 招考职位数</span>
+      </div>
+      <ul class="prov-list" id="provList"></ul>
+      <div class="prov-analysis" id="provAnalysis"></div>
 
       <div class="footnote">
-        注：本目录统计各省“省考”（省级公务员考试）的招考人数与招考职位数；“全国”为各地区合计，单列于上方统计栏。下方排行按招考人数降序排列，柱长为相对招考人数最高省份（广东）之比例；右侧主数字为该省招考人数，其后为招考职位数。<br>
+        注：本目录统计各省“省考”（省级公务员考试）的招考人数与招考职位数；“全国”为各地区合计，单列于上方统计栏。下方每个省份并列展示两条同比例柱：深靛色为“招考人数”、金色为“招考职位数”，柱长均相对招考人数最高的广东；每行右侧为“岗均招录”＝招考人数÷招考职位数，数值越高表示单个岗位计划录用人数越多。<br>
         数据来源：<a href="https://www.sohu.com/a/602207127_120928700" target="_blank" rel="noopener">搜狐网（www.sohu.com/a/602207127_120928700）</a>
       </div>
     </div>
@@ -2233,24 +2268,56 @@ renderLaw(lawDirs[0]);
 /* ================= 省考招录分布 page (目录四) ================= */
 const PROV_DATA = [{"r":"广东","p":2778,"j":1106},{"r":"北京","p":2054,"j":978},{"r":"山东","p":1999,"j":1041},{"r":"辽宁","p":1836,"j":725},{"r":"浙江","p":1746,"j":798},{"r":"江苏","p":1688,"j":826},{"r":"湖北","p":1627,"j":765},{"r":"河南","p":1591,"j":798},{"r":"河北","p":1528,"j":645},{"r":"四川","p":1494,"j":1002},{"r":"陕西","p":1324,"j":481},{"r":"湖南","p":1291,"j":594},{"r":"福建","p":1283,"j":663},{"r":"新疆","p":1246,"j":572},{"r":"广西","p":1215,"j":635},{"r":"黑龙江","p":1208,"j":469},{"r":"云南","p":1188,"j":768},{"r":"吉林","p":1175,"j":419},{"r":"安徽","p":1140,"j":505},{"r":"内蒙古","p":1133,"j":598},{"r":"山西","p":1025,"j":489},{"r":"上海","p":909,"j":348},{"r":"甘肃","p":849,"j":350},{"r":"江西","p":791,"j":418},{"r":"天津","p":672,"j":249},{"r":"贵州","p":652,"j":327},{"r":"重庆","p":451,"j":303},{"r":"青海","p":368,"j":256},{"r":"宁夏","p":318,"j":152},{"r":"海南","p":292,"j":226},{"r":"西藏","p":229,"j":149}];
 const PROV_TOTAL = {"p":37100,"j":17655};
+function animateProvBars(list){
+  if(!list) return;
+  requestAnimationFrame(()=>{
+    list.querySelectorAll('.fill').forEach((el,i)=>{ setTimeout(()=>{ el.style.width=el.dataset.pct+'%'; }, i*16); });
+    list.querySelectorAll('.val').forEach((el,i)=>{
+      const target=Number(el.dataset.target);
+      const unit=el.querySelector('i'); const suffix=unit?unit.outerHTML:'';
+      setTimeout(()=>{
+        const start=performance.now();
+        (function step(now){ const t=Math.min((now-start)/650,1); const e=1-Math.pow(1-t,3);
+          el.innerHTML=Math.round(target*e).toLocaleString()+suffix; if(t<1) requestAnimationFrame(step); })(performance.now());
+      }, i*16);
+    });
+  });
+}
 function renderProv(){
   const stats=document.getElementById('provStats');
-  const ratio=PROV_TOTAL.p/PROV_TOTAL.j;
+  const natRatio=PROV_TOTAL.p/PROV_TOTAL.j;
   stats.innerHTML=
     '<div class="gov-stat"><div class="k">全国招考人数</div><div class="v">'+PROV_TOTAL.p.toLocaleString()+'</div></div>'+
     '<div class="gov-stat"><div class="k">全国招考职位数</div><div class="v">'+PROV_TOTAL.j.toLocaleString()+'</div></div>'+
     '<div class="gov-stat"><div class="k">覆盖省份</div><div class="v">'+PROV_DATA.length+'</div></div>'+
-    '<div class="gov-stat ratio"><div class="k">岗均招录 (人/职位)</div><div class="v">'+ratio.toFixed(2)+'</div></div>';
-  const max=Math.max.apply(null, PROV_DATA.map(d=>d.p));
+    '<div class="gov-stat ratio"><div class="k">岗均招录 (人/职位)</div><div class="v">'+natRatio.toFixed(2)+'</div></div>';
+  const maxP=Math.max.apply(null, PROV_DATA.map(d=>d.p));
   const list=document.getElementById('provList');
-  list.innerHTML=PROV_DATA.map((d,i)=>
-    '<li class="gov-row">'+
+  list.innerHTML=PROV_DATA.map((d,i)=>{
+    const ratio=d.p/d.j;
+    return '<li class="prov-row">'+
       '<span class="rank '+(i<3?'top':'')+'">'+String(i+1).padStart(2,'0')+'</span>'+
-      '<span class="name" title="'+d.r+'">'+d.r+'</span>'+
-      '<span class="bartrack"><span class="barfill" data-pct="'+(d.p/max*100).toFixed(1)+'" style="width:0%"></span></span>'+
-      '<span class="count" data-target="'+d.p+'">0<span class="sub">'+d.j.toLocaleString()+' 职</span></span>'+
-    '</li>').join('');
-  animateGovCensusList(list);
+      '<span class="pname" title="'+d.r+'">'+d.r+'</span>'+
+      '<div class="pbars">'+
+        '<div class="pbar"><span class="tag2">招考人数</span><span class="track"><span class="fill people" data-pct="'+(d.p/maxP*100).toFixed(1)+'" style="width:0%"></span></span><span class="val" data-target="'+d.p+'">0<i>人</i></span></div>'+
+        '<div class="pbar"><span class="tag2">招考职位数</span><span class="track"><span class="fill jobs" data-pct="'+(d.j/maxP*100).toFixed(1)+'" style="width:0%"></span></span><span class="val" data-target="'+d.j+'">0<i>个</i></span></div>'+
+      '</div>'+
+      '<span class="ratio-badge" title="岗均招录 = 招考人数 ÷ 招考职位数">'+ratio.toFixed(2)+'</span>'+
+    '</li>';
+  }).join('');
+  animateProvBars(list);
+  const rs=PROV_DATA.map(d=>({r:d.r,ratio:d.p/d.j,p:d.p,j:d.j}));
+  const maxR=rs.slice().sort((a,b)=>b.ratio-a.ratio)[0];
+  const minR=rs.slice().sort((a,b)=>a.ratio-b.ratio)[0];
+  const topP=PROV_DATA[0], lowP=PROV_DATA[PROV_DATA.length-1];
+  const topJ=PROV_DATA.slice().sort((a,b)=>b.j-a.j)[0];
+  document.getElementById('provAnalysis').innerHTML=
+    '<h4>对比与分析</h4><ul>'+
+    '<li>全国共招录 <b>'+PROV_TOTAL.p.toLocaleString()+'</b> 人、设 <b>'+PROV_TOTAL.j.toLocaleString()+'</b> 个职位，平均每个职位招录 <span class="hl">'+natRatio.toFixed(2)+'</span> 人。</li>'+
+    '<li>招考人数最多的是 <b>'+topP.r+'</b>（'+topP.p.toLocaleString()+' 人 / '+topP.j.toLocaleString()+' 职），最少的是 <b>'+lowP.r+'</b>（'+lowP.p.toLocaleString()+' 人 / '+lowP.j.toLocaleString()+' 职），二者招考人数相差约 <span class="hl">'+(topP.p/lowP.p).toFixed(0)+' 倍</span>。</li>'+
+    '<li>职位数最多的是 <b>'+topJ.r+'</b>，共 <b>'+topJ.j.toLocaleString()+'</b> 个职位。</li>'+
+    '<li>岗均招录最高的是 <b>'+maxR.r+'</b>（<span class="hl">'+maxR.ratio.toFixed(2)+'</span> 人/职），最低的是 <b>'+minR.r+'</b>（<span class="hl">'+minR.ratio.toFixed(2)+'</span> 人/职）；比值越高，说明单个岗位计划录用的人数越多、岗位相对越集中。</li>'+
+    '</ul>';
 }
 renderProv();
 
@@ -2286,7 +2353,7 @@ function switchPage(page){
   requestAnimationFrame(() => {
     showEl.classList.remove('fade-out');
     if(page === 'salary') requestAnimationFrame(animateCurveDraw); // salary page just became visible: (re)play the curve draw-in
-    if(page === 'prov') animateGovCensusList(document.getElementById('provList'));
+    if(page === 'prov') animateProvBars(document.getElementById('provList'));
   });
 
   Object.keys(TABS).forEach(k => TABS[k].classList.toggle('active', k === page));
