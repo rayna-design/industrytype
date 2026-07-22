@@ -891,6 +891,11 @@
   .social-pager button:disabled{opacity:0.4;cursor:default;}
   .social-pager .pg-info{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink-soft);}
   @media (max-width:760px){ .st-city,.st-pos,.st-note{max-width:none;} }
+  /* ---------- 省考招录分布 placeholder (目录四) ---------- */
+  .prov-empty{padding:52px 24px 46px; text-align:center;}
+  .prov-empty-badge{display:inline-block; font-family:"Noto Serif SC",serif; font-weight:900; font-size:22px; color:var(--indigo-deep); letter-spacing:0.1em; padding:14px 30px; border:2px dashed var(--line); border-radius:4px; margin-bottom:22px;}
+  .prov-empty p{font-size:14px; color:var(--ink-soft); line-height:1.9; margin:8px auto; max-width:640px;}
+  .prov-empty p.muted{font-size:12.5px; color:var(--slate);}
 </style>
 </head>
 <body>
@@ -907,7 +912,7 @@
     </div>
   </div>
   <div class="sub-rule">
-    <span>企业性质普查　×　城市分布统计　×　学历薪酬档案　×　国考招录档案　×　热门职位薪酬　×　省域职业薪酬　×　社招职位信息　×　校招职位信息</span>
+    <span>企业性质普查　×　城市分布统计　×　学历薪酬档案　×　国考招录档案　×　省考招录档案　×　热门职位薪酬　×　省域职业薪酬　×　社招职位信息　×　校招职位信息</span>
     <span id="todayTag"></span>
   </div>
 
@@ -921,17 +926,20 @@
     <button class="tab-btn" data-page="gov" id="tabGov">
       国考招录分布<span class="en">目录三 · 招录</span>
     </button>
+    <button class="tab-btn" data-page="prov" id="tabProv">
+      省考招录分布<span class="en">目录四 · 省考</span>
+    </button>
     <button class="tab-btn" data-page="pos" id="tabPos">
-      热门职位薪酬<span class="en">目录四 · 职位</span>
+      热门职位薪酬<span class="en">目录五 · 职位</span>
     </button>
     <button class="tab-btn" data-page="law" id="tabLaw">
-      省市招聘信息<span class="en">目录五 · 区域</span>
+      省市招聘信息<span class="en">目录六 · 区域</span>
     </button>
     <button class="tab-btn" data-page="social" id="tabSocial">
-      社招职位信息<span class="en">目录六 · 社招</span>
+      社招职位信息<span class="en">目录七 · 社招</span>
     </button>
     <button class="tab-btn" data-page="campus" id="tabCampus">
-      校招职位信息<span class="en">目录七 · 校招</span>
+      校招职位信息<span class="en">目录八 · 校招</span>
     </button>
   </div>
 
@@ -1085,6 +1093,27 @@
         注：数据为2026年国家公务员考试各省（区、市）招录情况；"招录机构构成"按各招录机关计划录用人数占全省之比例统计，取前六家机关，其余合并为"其他"；"机构报名热度"按各机关报名人数降序排列，柱长为相对报名最多机关之比例。<br>
         "各学历招录数量"为该省各学历要求下的招录人数总和，"政治面貌构成"为该省各政治面貌要求下的招录人数及占比；柱长均为相对该省最高项之比例。<br>
         数据来源：<a href="https://zw.huatu.com/buweisearch/1.html" target="_blank" rel="noopener">华图教育 · 国考职位查询</a>
+      </div>
+    </div>
+  </div>
+  </section>
+
+  <section class="page hidden" id="page-prov">
+  <div class="layout" style="grid-template-columns:1fr;">
+    <div class="record">
+      <div class="record-head">
+        <div class="record-title">
+          省考招录分布
+          <span class="tag">省级公务员考试 · 招录档案</span>
+        </div>
+        <div class="seal">
+          <div class="seal-text">省考</div>
+        </div>
+      </div>
+      <div class="prov-empty">
+        <div class="prov-empty-badge">省考招录分布</div>
+        <p>本目录用于呈现各省“省考”（省级公务员考试）的招录分布情况，与“目录三 · 国考招录分布”形成国考 / 省考的对照。</p>
+        <p class="muted">数据待补充——提供省考招录数据文件后，即可在此以与国考招录分布一致的形式展示各省招录规模与岗位分布。</p>
       </div>
     </div>
   </div>
@@ -2208,9 +2237,11 @@ const pageSalary = document.getElementById('page-salary');
 const pageGov = document.getElementById('page-gov');
 const pagePos = document.getElementById('page-pos');
 const pageLaw = document.getElementById('page-law');
+const tabProv = document.getElementById('tabProv');
+const pageProv = document.getElementById('page-prov');
 
-const PAGES = {industry:pageIndustry, salary:pageSalary, gov:pageGov, pos:pagePos, law:pageLaw};
-const TABS = {industry:tabIndustry, salary:tabSalary, gov:tabGov, pos:tabPos, law:tabLaw};
+const PAGES = {industry:pageIndustry, salary:pageSalary, gov:pageGov, prov:pageProv, pos:pagePos, law:pageLaw};
+const TABS = {industry:tabIndustry, salary:tabSalary, gov:tabGov, prov:tabProv, pos:tabPos, law:tabLaw};
 let currentPage = 'industry';
 
 function switchPage(page){
@@ -2235,6 +2266,7 @@ function switchPage(page){
 tabIndustry.addEventListener('click', () => switchPage('industry'));
 tabSalary.addEventListener('click', () => switchPage('salary'));
 tabGov.addEventListener('click', () => switchPage('gov'));
+tabProv.addEventListener('click', () => switchPage('prov'));
 tabPos.addEventListener('click', () => switchPage('pos'));
 tabLaw.addEventListener('click', () => switchPage('law'));
 
